@@ -10,18 +10,27 @@ isTableauClosed (Open _)         = False
 isTableauClosed (AlphaNode _ t)  = isTableauClosed t
 isTableauClosed (BetaNode _ l r) = isTableauClosed l && isTableauClosed r
 
--- ispituje da li je formula tautologija preko refutacionog tabloa za ~phi
-checkTautology :: Formula -> (Bool, Tableau)
-checkTautology phi = let tab = buildTableau [Not phi] in (isTableauClosed tab, tab)
+-- ispituje da li je formula zadovoljiva preko tabloa za phi
+checkSatisfiable :: Formula -> (Bool, Tableau)
+checkSatisfiable phi = let tab = buildTableau [phi] in (not (isTableauClosed tab), tab)
 
 main :: IO ()
-main = do 
+main = do
     let sampleInput = "((p1 | ~p2) & p2) -> p1"
     case parseFormula sampleInput of
         Left err -> putStrLn ("Error parsing formula: " ++ err)
         Right phi -> do
-            let (isTaut, tab) = checkTautology phi
+            let (isSat, satTab)      = checkSatisfiable phi
+                (isNotSat, tautTab)  = checkSatisfiable (Not phi)
+                isUnsat              = not isSat
+                isTaut               = not isNotSat
             putStrLn ("Input formula: " ++ show phi)
+            putStrLn ("Satisfiable: " ++ show isSat)
+            putStrLn ("Unsatisfiable: " ++ show isUnsat)
             putStrLn ("Tautology: " ++ show isTaut)
-            putStrLn ("Tableau:")
-            putStr (prettyTableau tab)
+
+            putStrLn "\nTableau for phi:"
+            putStrLn (prettyTableau satTab)
+
+            putStrLn "\nTableau for ~phi:"
+            putStrLn (prettyTableau tautTab)
