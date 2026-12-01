@@ -1,2 +1,5 @@
 *.cnf
 *.out
+*.o
+*.hi
+Main
