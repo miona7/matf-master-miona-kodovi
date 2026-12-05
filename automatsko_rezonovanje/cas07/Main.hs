@@ -6,8 +6,9 @@ type NormalForm = [Clause] -- konjukcija klauza
 data Literal = Literal Bool String
 
 instance Show Literal where
-    show (Literal True s) = s
-    show (Literal False s) = "~" ++ s    
+    show (Literal pol name) = if pol then name else "~" ++ name
+    -- show (Literal True s) = s
+    -- show (Literal False s) = "~" ++ s    
 
 data Formula = TRUE
     | FALSE
@@ -33,7 +34,10 @@ simplify :: Formula -> Formula
 simplify TRUE = TRUE
 simplify FALSE = FALSE
 simplify (Var n) = Var n
-simplify (Not f) = Not (simplify f)
+simplify (Not f) = case (simplify f) of
+    TRUE -> FALSE
+    FALSE -> TRUE
+    f' -> Not f'
 simplify (And f g) = case (simplify f, simplify g) of
     (FALSE, _) -> FALSE
     (_, FALSE) -> FALSE
@@ -53,7 +57,13 @@ simplify (Imp f g) = case (simplify f, simplify g) of
     (TRUE, g') -> g'
     (f', FALSE) -> Not f'
     (f', g') -> Imp f' g'
-simplify (Iff f g) = And (Imp f g) (Imp g f)
+-- simplify (Iff f g) = And (Imp f g) (Imp g f)
+simplify (Iff f g) = case (simplify f, simplify g) of
+    (f', TRUE) -> f'
+    (TRUE, g') -> g'
+    (f', FALSE) -> Not f'
+    (FALSE, g') -> simplify (Not g')
+    (f', g') -> Iff f' g'
 
 nnf :: Formula -> Formula
 nnf TRUE = TRUE
@@ -63,7 +73,8 @@ nnf (Not f) = nnfNot f
 nnf (And f g) = And (nnf f) (nnf g)
 nnf (Or f g) = Or (nnf f) (nnf g)
 nnf (Imp f g) = Or (nnfNot f) (nnf g)
-nnf (Iff f g) = Or (And (nnf f) (nnf g)) (And (nnfNot f) (nnfNot g))
+-- nnf (Iff f g) = Or (And (nnf f) (nnf g)) (And (nnfNot f) (nnfNot g))
+nnf (Iff f g) = And (Or (nnfNot f) (nnf g)) (Or (nnf f) (nnfNot g))
 
 nnfNot :: Formula -> Formula
 nnfNot TRUE = FALSE
@@ -88,6 +99,10 @@ cnfFromNnf (Var n) = [[Literal True (atomName n)]]
 cnfFromNnf (Not (Var n)) = [[Literal False (atomName n)]] -- nije (Not f) jer je f-la vec u nnf, pa negacija moze da stoji samo uz literal
 cnfFromNnf (And f g) = cnfFromNnf f ++ cnfFromNnf g
 cnfFromNnf (Or f g) = cross (cnfFromNnf f) (cnfFromNnf g)
+-- cnfFromNnf f = cnfFromNnf (nnf f) - ne bi smelo da dodje ovde ako je formula u nnf-u
+
+cnf :: Formula -> NormalForm
+cnf = cnfFromNnf . nnf . simplify
 
 negateLiteral :: Literal -> Literal
 negateLiteral (Literal pol name) = Literal (not pol) name
@@ -141,10 +156,20 @@ tseitinBinary left right count fun =
 --   clauses   : sve KNF klauze nastale transformacijom formule `f`
 tseitinRec :: Formula -> Int -> (Literal, Int, NormalForm)
 -- 1. Konstanta TRUE: nema novih promenljivih ni klauza
-tseitinRec TRUE count = (Literal True "T", count, [])
+-- tseitinRec TRUE count = (Literal True "T", count, [])
+
+-- 1. Konstanta TRUE: uvodi novu pomoćnu promenljivu i jediničnu klauzu koja je postavlja na tačno
+tseitinRec TRUE count =
+    let (nextLit, nextCount) = freshSubstitution count
+    in (nextLit, nextCount, [[nextLit]])
 
 -- 2. Konstanta FALSE:  
-tseitinRec FALSE count = (Literal True "F", count, [])
+-- tseitinRec FALSE count = (Literal True "F", count, [])
+
+-- 2. Konstanta FALSE: uvodi novu pomoćnu promenljivu i jediničnu klauzu sa njenom negacijom
+tseitinRec FALSE count =
+    let (nextLit, nextCount) = freshSubstitution count
+    in (nextLit, nextCount, [[negateLiteral nextLit]])
 
 -- 3. Prosta iskazna promenljiva (atom): ne uvodi se nova pomoćna promenljiva
 --    niti nove klauze — samo vraćamo literal za taj atom i nepromenjen brojač
@@ -200,14 +225,12 @@ tseitinRec (Iff f g) count = tseitinBinary f g count iffClauses
 
 -- Pretvara iskaznu formulu `f` u ekvizadovoljivu konjunktivnu normalnu formu (KNF) koristeći Tseitinovu transformaciju
 -- 1. Poziva `tseitinRec f 1` da rekurzivno uvede pomoćne promenljive za podformule
---    i prikupi sve klauze definicija (`clauses`), kao i literal `topLit` koji predstavlja celu formulu `f`
--- 2. Dodaje jediničnu klauzu `[topLit]` jer cela formula mora biti istinita
+--    i prikupi sve klauze definicija (`clauses`), kao i literal `substitution` koji predstavlja celu formulu `f`
+-- 2. Dodaje jediničnu klauzu `[substitution]` jer cela formula mora biti istinita
 --    (klauze iz `clauses` same po sebi samo povezuju pomoćne promenljive sa podformulama)
 tseitin :: Formula -> NormalForm
--- tseitin = cnfFromNnf . nnf . simplify
-tseitin f =
-    let (topLit, _, clauses) = tseitinRec f 1
-    in [topLit] : clauses
+tseitin f = clauses ++ [[substitution]]
+    where (substitution, _, clauses) = tseitinRec f 1
 
 main :: IO ()
 main = do
