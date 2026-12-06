@@ -50,14 +50,14 @@ simplify (Or f g) = case (simplify f, simplify g) of
     (FALSE, g') -> g'
     (f', FALSE) -> f'
     (f', g') -> Or f' g'
--- simplify (Imp f g) = Or (Not f) g
+-- simplify (Imp f g) = simplify $ Or (Not f) g
 simplify (Imp f g) = case (simplify f, simplify g) of
     (FALSE, _) -> TRUE
     (_, TRUE) -> TRUE
     (TRUE, g') -> g'
     (f', FALSE) -> Not f'
     (f', g') -> Imp f' g'
--- simplify (Iff f g) = And (Imp f g) (Imp g f)
+-- simplify (Iff f g) = simplify $ And (Imp f g) (Imp g f)
 simplify (Iff f g) = case (simplify f, simplify g) of
     (f', TRUE) -> f'
     (TRUE, g') -> g'
@@ -231,6 +231,10 @@ tseitinRec (Iff f g) count = tseitinBinary f g count iffClauses
 tseitin :: Formula -> NormalForm
 tseitin f = clauses ++ [[substitution]]
     where (substitution, _, clauses) = tseitinRec f 1
+
+-- tseitin f =
+--    let (topLit, _, clauses) = tseitinRec f 1
+--    in [topLit] : clauses
 
 main :: IO ()
 main = do
