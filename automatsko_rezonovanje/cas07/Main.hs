@@ -7,8 +7,6 @@ data Literal = Literal Bool String
 
 instance Show Literal where
     show (Literal pol name) = if pol then name else "~" ++ name
-    -- show (Literal True s) = s
-    -- show (Literal False s) = "~" ++ s    
 
 data Formula = TRUE
     | FALSE
@@ -50,20 +48,22 @@ simplify (Or f g) = case (simplify f, simplify g) of
     (FALSE, g') -> g'
     (f', FALSE) -> f'
     (f', g') -> Or f' g'
--- simplify (Imp f g) = simplify $ Or (Not f) g
-simplify (Imp f g) = case (simplify f, simplify g) of
+simplify (Imp f g) = simplify $ Or (Not f) g
+{- simplify (Imp f g) = case (simplify f, simplify g) of
     (FALSE, _) -> TRUE
     (_, TRUE) -> TRUE
     (TRUE, g') -> g'
     (f', FALSE) -> Not f'
     (f', g') -> Imp f' g'
--- simplify (Iff f g) = simplify $ And (Imp f g) (Imp g f)
-simplify (Iff f g) = case (simplify f, simplify g) of
+-}
+simplify (Iff f g) = simplify $ And (Imp f g) (Imp g f)
+{- simplify (Iff f g) = case (simplify f, simplify g) of
     (f', TRUE) -> f'
     (TRUE, g') -> g'
     (f', FALSE) -> Not f'
     (FALSE, g') -> simplify (Not g')
     (f', g') -> Iff f' g'
+-}
 
 nnf :: Formula -> Formula
 nnf TRUE = TRUE
@@ -73,8 +73,8 @@ nnf (Not f) = nnfNot f
 nnf (And f g) = And (nnf f) (nnf g)
 nnf (Or f g) = Or (nnf f) (nnf g)
 nnf (Imp f g) = Or (nnfNot f) (nnf g)
--- nnf (Iff f g) = Or (And (nnf f) (nnf g)) (And (nnfNot f) (nnfNot g))
-nnf (Iff f g) = And (Or (nnfNot f) (nnf g)) (Or (nnf f) (nnfNot g))
+nnf (Iff f g) = Or (And (nnf f) (nnf g)) (And (nnfNot f) (nnfNot g))
+-- nnf (Iff f g) = And (Or (nnfNot f) (nnf g)) (Or (nnf f) (nnfNot g))
 
 nnfNot :: Formula -> Formula
 nnfNot TRUE = FALSE
@@ -155,16 +155,10 @@ tseitinBinary left right count fun =
 --   nextCount : ažurirani brojač pomoćnih promenljivih
 --   clauses   : sve KNF klauze nastale transformacijom formule `f`
 tseitinRec :: Formula -> Int -> (Literal, Int, NormalForm)
--- 1. Konstanta TRUE: nema novih promenljivih ni klauza
--- tseitinRec TRUE count = (Literal True "T", count, [])
-
 -- 1. Konstanta TRUE: uvodi novu pomoćnu promenljivu i jediničnu klauzu koja je postavlja na tačno
 tseitinRec TRUE count =
     let (nextLit, nextCount) = freshSubstitution count
     in (nextLit, nextCount, [[nextLit]])
-
--- 2. Konstanta FALSE:  
--- tseitinRec FALSE count = (Literal True "F", count, [])
 
 -- 2. Konstanta FALSE: uvodi novu pomoćnu promenljivu i jediničnu klauzu sa njenom negacijom
 tseitinRec FALSE count =
@@ -197,30 +191,30 @@ tseitinRec (And f g) count = tseitinBinary f g count andClauses
 
 tseitinRec (Or f g) count = tseitinBinary f g count orClauses
     where
-        -- s <-> (a | b) === (~s | a | b) & (~a | s) & (~b | s)
+        -- s <-> (a | b) === (~s | a | b) & (s | ~a) & (s | ~b)
         orClauses s a b = 
             [ [negateLiteral s, a, b]
-            , [negateLiteral a, s]
-            , [negateLiteral b, s]
+            , [s, negateLiteral a]
+            , [s, negateLiteral b]
             ]
 
 tseitinRec (Imp f g) count = tseitinBinary f g count impClauses
     where
-        -- s <-> (a -> b) === (~s | ~a | b) & (a | s) & (~b | s)
+        -- s <-> (a -> b) === (~s | ~a | b) & (s | a) & (s | ~b)
         impClauses s a b = 
             [ [negateLiteral s, negateLiteral a, b]
-            , [a, s]
-            , [negateLiteral b, s]
+            , [s, a]
+            , [s, negateLiteral b]
             ]
 
 tseitinRec (Iff f g) count = tseitinBinary f g count iffClauses
     where 
-        -- s <-> (a <-> b) === (~s | ~a | b) & (~s | ~b | a) & (a | b | s) & (~a | ~b | s)
+        -- s <-> (a <-> b) === (~s | ~a | b) & (~s | ~b | a) & (s | a | b) & (s | ~a | ~b)
         iffClauses s a b = 
             [ [negateLiteral s, negateLiteral a, b]
             , [negateLiteral s, negateLiteral b, a]
-            , [a, b, s]
-            , [negateLiteral a, negateLiteral b, s]
+            , [s, a, b]
+            , [s, negateLiteral a, negateLiteral b]
             ]
 
 -- Pretvara iskaznu formulu `f` u ekvizadovoljivu konjunktivnu normalnu formu (KNF) koristeći Tseitinovu transformaciju
@@ -231,10 +225,6 @@ tseitinRec (Iff f g) count = tseitinBinary f g count iffClauses
 tseitin :: Formula -> NormalForm
 tseitin f = clauses ++ [[substitution]]
     where (substitution, _, clauses) = tseitinRec f 1
-
--- tseitin f =
---    let (topLit, _, clauses) = tseitinRec f 1
---    in [topLit] : clauses
 
 main :: IO ()
 main = do
