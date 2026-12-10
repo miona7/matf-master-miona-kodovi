@@ -1,5 +1,6 @@
 module Main where
 
+import System.Environment as Sys
 import qualified Data.Map as Map
 import qualified Data.Set as Set
 import Data.List (find)
@@ -82,8 +83,44 @@ splitClauses literals
         clause = takeWhile (/= 0) literals
         remaining = drop 1 $ dropWhile (/= 0) literals
 
+parseDimacs :: String -> (Int, CNF)
+parseDimacs text = 
+    let 
+        linesText = lines text -- [String]
+        tokens = map words linesText -- [[String]]
+        header = concat $ filter (\t -> head t == "p") tokens -- [String]
+        count = read $ header !! 2
+
+        literals = map read $ concat $ filter (\t -> head t /= "p" && head t /= "c") tokens -- [Int]
+        cnf = splitClauses literals
+    in (count, cnf)
+
+formatSolution :: Maybe Valuation -> String
+formatSolution Nothing = "UNSAT"
+formatSolution (Just valuation) = "SAT\n" ++ res ++ " 0\n"
+    where
+        res = unwords $ map show [if val then a else -a | (a, val) <- Map.toList valuation]
+
+writeSolution :: FilePath -> Maybe Valuation -> IO ()
+writeSolution file val = 
+    let sol = formatSolution val 
+    in writeFile file sol
+
 main :: IO ()
 main = do
+    (a:_) <- Sys.getArgs
+     
+    file <- readFile a
+
+    let (c, cnf) = parseDimacs $ file
+
+    let valuation = solve cnf c
+
+    let res = formatSolution valuation
+
+    writeFile "model.out" res
+
+    {-
     let val = Map.fromList [(1, True), (2, False)]
 
     print $ literalValue val 1 -- Just True
@@ -144,16 +181,15 @@ main = do
 
     print "-----"
 
-    -- Primer iz 5b: (p1 v p2) ^ (~p1 v p2) ^ (p1 v ~p2) -> zadovoljiva
+    -- (p1 v p2) ^ (~p1 v p2) ^ (p1 v ~p2) -> zadovoljiva
     let satCnf = [[1, 2], [-1, 2], [1, -2]]
     print $ solve satCnf 2
 
-    -- Primer iz 5b: p1 ^ ~p1 -> nezadovoljiva (Nothing)
+    -- p1 ^ ~p1 -> nezadovoljiva (Nothing)
     let unsatCnf = [[1], [-1]]
     print $ solve unsatCnf 1
 
     print "-----"
 
-    -- Primer za 6a: splitClauses
-    print $ splitClauses [1, -2, 0, 3, 4, -1, 0, -3, 0]
-    -- Očekivano: [[1, -2], [3, 4, -1], [-3]]
+    print $ splitClauses [1, -2, 0, 3, 4, -1, 0, -3, 0] -- [[1, -2], [3, 4, -1], [-3]]
+    -}
