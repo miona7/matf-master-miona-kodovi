@@ -1,0 +1,96 @@
+1. Šta je Cppcheck i čemu služi
+Cppcheck je alat za statičku analizu C/C++ koda. Ne pokreće program, nego čita izvorni kod i 
+traži greške koje kompajler obično ne prijavljuje. Fokusiran je na stvari koje su stvarni problemi, 
+a manje na stil, pa daje relativno malo lažnih alarma u poređenju sa drugim alatima.
+
+Šta traži:
+- curenje memorije i resursa;
+- pristup van granica niza, korišćenje neinicijalizovanih promenljivih;
+- dereferenciranje null pokazivača;
+- nepotrebne ili sumnjive konstrukcije (isti uslov u dva grananja, višak dodela, 
+neiskorišćene promenljive i funkcije);
+- probleme sa performansama (kopiranje po vrednosti umesto po referenci);
+- probleme prenosivosti.
+
+Svaki nalaz ima ozbiljnost:
+Ozbiljnost	   |    Značenje
+error	       |    stvarna greška (npr. curenje, prekoračenje niza)
+warning	       |    sumnjiv kod koji može da bude greška
+style          |    stilski problemi i višak koda (neiskorišćena promenljiva)
+performance	   |    kod koji se može ubrzati
+portability    |    kod koji se može drugačije ponašati na različitim platformama
+information    |    informativne poruke (npr. fali include)
+
+
+2. Kako se koristi
+Osnovno:
+sudo apt install cppcheck
+cppcheck --enable=all --inconclusive --std=c++17 --language=c++ putanja/do/koda
+
+Najvažnije opcije:
+Opcija	          |    Šta radi
+--enable=all	  |    uključuje sve provere (podrazumevano su samo error)
+--inconclusive	  |    prijavljuje i nalaze u koje Cppcheck nije siguran (više lažnih alarma, ali i više potencijalnih bagova)
+--std=c++17	      |    verzija jezika
+--language=c++	  |    tretira i .h fajlove kao C++ (inače bi ih mogao shvatiti kao C)
+-I putanja	      |    gde da traži zaglavlja projekta
+--suppress=id	  |    ućutkava određenu vrstu nalaza
+--xml	          |    izlaz u XML formatu
+--template=...    |    oblik jedne linije izlaza
+
+Nalazi se ispisuju na stderr, pa se za čuvanje u fajl koristi 2> fajl.txt (ne >).
+
+3. Specifičnost za robin-map: zašto dve analize
+Biblioteka je header-only i template-bazirana. Cppcheck dubinski proverava template kod 
+tek kad se on instancira, pa analiza samih zaglavlja može da propusti dosta toga. Zato skripta 
+radi dve analize:
+1. Samo zaglavlja (robin-map/include), što je osnovna analiza biblioteke;
+2. Zaglavlja i testovi (robin-map/include + robin-map/tests), gde testovi instanciraju šablone, 
+pa Cppcheck vidi više konkretnog koda.
+
+Rezultate možeš da uporediš u izveštaju: da li druga analiza nalazi nešto što prva ne nalazi. 
+Putanju robin-map/tests sam pretpostavila, a skripta preskače drugi korak sa upozorenjem ako 
+direktorijum ne postoji.
+
+4. Kako radi skripta
+cd "$REPO_ROOT" i relativne putanje: skripta se prebaci u koren repozitorijuma, pa su u 
+rezultatima putanje oblika robin-map/include/tsl/..., a ne apsolutne sa tvog računara.
+
+Provere: ako Cppcheck nije instaliran ili robin-map/include ne postoji, ispiše poruku šta da uradiš.
+
+COMMON_ARGS: opcije koje se ponavljaju u svakom pozivu, objašnjene komentarima u skripti. 
+--suppress=missingIncludeSystem sprečava gomilu information poruka da Cppcheck ne nalazi 
+standardna zaglavlja (<vector>, <memory>...), što nema veze sa kodom biblioteke.
+
+TEMPLATE: oblik linije fajl:linija:kolona: ozbiljnost: poruka [id], lakši za čitanje i brojanje 
+od podrazumevanog.
+
+Četiri izlaza u cppcheck/results/:
+1. cppcheck_headers.txt su nalazi za zaglavlja;
+2. cppcheck_headers.xml je isti izveštaj u XML-u (potreban za HTML);
+3. cppcheck_with_tests.txt su nalazi za zaglavlja uz testove;
+4. html/index.html je pregledan izveštaj sa izvornim kodom, ali samo ako postoji cppcheck-htmlreport 
+i pygments. Ako ne uspe, skripta samo ispiše upozorenje i nastavlja. Ako ti zatreba: sudo apt install 
+python3-pygments.
+Rezime na kraju: broj nalaza po ozbiljnosti.
+Verzija alata se čuva u cppcheck_version.txt.
+
+Cppcheck vraća izlazni kod 0 i kad nađe probleme, pa ovde nije potreban || true kao kod Lizard-a.
+
+5. Pokretanje
+bash
+sudo apt install cppcheck
+chmod +x cppcheck/run_cppcheck.sh
+./cppcheck/run_cppcheck.sh
+
+Pogledaj rezultate:
+bash
+cat cppcheck/results/cppcheck_headers.txt
+cat cppcheck/results/cppcheck_with_tests.txt
+
+Najbitniji deo analize je ručno razvrstavanje nalaza: za svaki otvori kod i odluči da li je 
+pravi problem ili lažni alarm, pa to objasni u izveštaju. Posebno obrati pažnju na nalaze error 
+i warning, a style nalaze grupiši (npr. "neiskorišćene promenljive").
+
+Pošalji mi sadržaj cppcheck_headers.txt i cppcheck_with_tests.txt (i rezime iz terminala), 
+pa zajedno razvrstamo nalaze i napišemo Cppcheck.md.

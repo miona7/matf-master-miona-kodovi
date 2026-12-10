@@ -1,0 +1,80 @@
+1. Šta je Lizard i čemu služi
+Lizard je alat za statičku analizu složenosti koda. Ne pokreće program i ne traži bagove direktno. 
+Meri koliko je kod komplikovan, a komplikovan kod je teži za razumevanje, testiranje i održavanje, i u njemu se češće 
+kriju bagovi.
+
+Za svaku funkciju računa:
+- NLOC: broj linija koda bez komentara i praznih linija;
+- CCN (ciklomatska složenost): broj nezavisnih putanja kroz funkciju. Svaki if, for, while, case, &&, || i ?: je nova grana. 
+Funkcija bez grananja ima CCN 1;
+- token: broj tokena u funkciji;
+- parametri: broj parametara;
+- length: dužina funkcije u linijama.
+
+Visok CCN znači da funkcija ima mnogo putanja, pa za potpuno testiranje treba bar toliko testova. Uobičajena praksa je da 
+je CCN do 10 dobar, 10 do 15 granično, a iznad toga kandidat za refaktorisanje. Lizard sam po podrazumevanim vrednostima
+prijavljuje CCN preko 15.
+
+Za robin-map je ovo korisno jer je biblioteka template-bazirana, pa se u zaglavljima nalaze složene funkcije 
+(rehash, insert, erase, shift-ovanje elemenata) koje je dobro proveriti.
+
+
+2. Kako se koristi
+Osnovno:
+python3 -m pip install lizard
+lizard putanja/do/koda
+
+Najvažnije opcije:
+Opcija          |   Šta radi
+-C N            |   prag CCN-a (funkcije iznad toga su upozorenja)
+-L N	        |   prag dužine funkcije
+-a N	        |   prag broja parametara
+-w	            |   ispisuje samo upozorenja (funkcije koje prelaze prag)
+-l cpp	        |   analizira samo C/C++
+--csv           |   izlaz u CSV formatu
+-H -o fajl.html |   HTML izveštaj
+
+Izlaz je tabela sa kolonama NLOC, CCN, token, PARAM, length i ime funkcije, a na kraju ide rezime po fajlovima i ukupno.
+
+
+3. requirements.txt
+Sadrži samo lizard == 1.21.2. Verziju sam zaključala na 1.21.2 jer je to bila u primeru koji si mi poslala, 
+pa se rezultati mogu ponoviti. python3 -m pip install -r lizard/requirements.txt instalira baš tu verziju. 
+Ako ti pip prijavi "externally managed environment", napravi virtuelno okruženje (python3 -m venv venv && source 
+venv/bin/activate) ili dodaj --break-system-packages.
+
+
+4. run_lizard.sh, deo po deo
+set -euo pipefail: skripta staje na grešci (-e), na korišćenje nedefinisane promenljive (-u) i na grešku u bilo kom 
+delu cevovoda (pipefail). Tako se greške ne preskaču nečujno.
+
+SCRIPT_DIR i REPO_ROOT: skripta sama nalazi gde se nalazi i gde je koren repozitorijuma, pa radi iz bilo kog direktorijuma, 
+a ne samo iz lizard/.
+
+TARGET_DIR="${TARGET_DIR:-...}": podrazumevano analizira robin-map/include, ali se može promeniti spoljnom promenljivom. 
+Isto važi za pragove (CCN_THRESHOLD, LENGTH_THRESHOLD, ARG_THRESHOLD), na primer CCN_THRESHOLD=15 ./lizard/run_lizard.sh.
+
+Provere: ako Lizard nije instaliran ili ako direktorijum ne postoji (submodul nije inicijalizovan), skripta ispiše poruku 
+šta da uradiš i izađe.
+
+COMMON_ARGS: opcije koje se ponavljaju u svakom pozivu (-l cpp, tri praga), da ne bi bile prekopirane četiri puta.
+
+Četiri izlaza:
+1) lizard_full.txt je potpuni izveštaj sa svim funkcijama;
+2) lizard_warnings.txt sadrži samo funkcije koje prelaze prag (iz njega biraš kandidate za refaktorisanje);
+3) lizard_functions.csv je za sortiranje u tabeli (npr. po CCN-u);
+4) lizard_report.html je za pregled u browseru.
+
+|| true: Lizard vraća kod greške kad nađe upozorenja. Zbog set -e bi skripta stala posle prvog poziva, 
+a upozorenja su ovde očekivana, pa ih ovako ignorišemo.
+
+lizard_version.txt: čuva verziju alata uz rezultate, što je korisno za reprodukciju.
+
+
+5. Pokretanje:
+chmod +x lizard/run_lizard.sh
+./lizard/run_lizard.sh
+
+Pošto je ovo prvi alat, odabrala sam pragove CCN 10, dužina 100 i 5 parametara kao razumne vrednosti. 
+Ako dobiješ previše ili premalo upozorenja, promeni ih i objasni u izveštaju zašto si izabrala te vrednosti. 
+Na odbrani očekuj pitanje šta je CCN i zašto si odabrala baš te pragove.
