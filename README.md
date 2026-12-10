@@ -21,6 +21,9 @@ The repository is organized by courses and programming languages:
 - **Metodologija stručnog i naučnog rada** - LaTeX     
   Introduces methods of professional and scientific research in computer science.   
 
+- **Verifikacija softvera**    
+  Covers dynamic and static software verification techniques, including testing, profiling and debugging, programming language semantics, static code analysis, symbolic execution, model checking, and abstract interpretation.    
+
 ---
 
 💡 *Feel free to explore or use these examples for learning purposes.*
