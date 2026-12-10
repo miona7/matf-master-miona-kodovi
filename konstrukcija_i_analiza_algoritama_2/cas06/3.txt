@@ -1,0 +1,8 @@
+Izbor broja iz gornje polovine
+
+Dati su brojevi x1, ..., xn, pri čemu je n ≥ 2. Konstruiši probabilistički algoritam koji bira element veći ili jednak 
+od bar n/2 ostalih elemenata. Izrazi verovatnoću promašaja pomoću broja k nezavisnih izbora sa vraćanjem. Za neparno n, 
+uslov „bar n/2 ostalih” znači bar ⌈n/2⌉ drugih elemenata.
+
+Resenje:
+

@@ -1,0 +1,12 @@
+Las Vegas postupak za istu kutiju
+
+U kutiji sa jednakim brojem plavih i crvenih kuglica pronađi jednu plavu postupkom Las Vegas. Dokaži da je svaki vraćeni 
+rezultat ispravan i izračunaj očekivani broj izvlačenja uz nezavisno biranje sa vraćanjem.
+
+Resenje:
+
+Izvlacimo kuglice nasumicno, ukoliko izvucemo crvenu, vracamo je i pokusavamo ponovo, algoritam se zavrsava tek kada naidjemo
+plavu kuglicu -> iz zaustavljanja algoritma sledi ispravnost izvlacenja
+Ocekivani broj pokusaja:
+T - indeks plave kuglice -> verovatnoca = 1/2^j
+E(T) = ∑j≥0 P(T > j) = 1 + 1/2 + 1/4 + ... = 2

@@ -1,0 +1,15 @@
+Pronalaženje plave kuglice
+
+U zatvorenoj kutiji je paran broj n kuglica. Tačno polovina je plava, a polovina crvena. Boju vidiš tek kada izvučeš kuglicu.
+Konstruiši deterministički postupak koji sigurno izdvaja plavu kuglicu i odredi najveći mogući broj izvlačenja. 
+Zatim konstruiši Monte Karlo postupak koji sme da pokuša najviše k puta. Kolika je verovatnoća da propusti plavu kuglicu?
+
+Resenje:
+
+1. Deterministicki postupak - kuglice cuvamo u nizu i prolazimo redom kroz niz, pri svakom izvlacenju proveravamo boju kuglice
+i prvi put kad naidjemo na plavu vratimo trenutni indeks niza. Najveci moguci broj je n/2 + 1, jer u nizu mogu da se nadju 
+prvo sve crvene, pa onda sve plave
+
+2. Monte Karlo - u svakom od k pokusaja izvlacimo slucajan indeks i proveravamo broju kuglice na tom indeksu - ukoliko je 
+plava prekidamo pretragu, a ukoliko ni u jednom izvlacenju ne nadjemo plavu kuglicu vracamo odgovor da kuglica ne postoji u nizu
+Verovatnoca za propust - 1/2^k
