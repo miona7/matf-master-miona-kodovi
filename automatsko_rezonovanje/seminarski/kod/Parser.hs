@@ -25,7 +25,7 @@ instance Show Formula where
     show (Imp f g) = "(" ++ show f ++ " -> " ++ show g ++ ")"
     show (Iff f g) = "(" ++ show f ++ " <-> " ++ show g ++ ")"
 
--- prioritet operatora, od najvišeg ka najnižem: ~, &, |, ->, <-> 
+-- prioritet operatora, od najviseg ka najnizem: ~, &, |, ->, <-> 
 
 -- ulazni String pretvara u AST ili vraca korisnicku gresku ako formula nije potpuno prepoznata
 parseFormula :: String -> Either String Formula
@@ -42,20 +42,20 @@ parseFormula input =
         parser = skipSpaces *> iffParser <* skipSpaces <* eof
 
 -- chainr1 povezuje iste operatora desno-asocijativno:
--- a <-> b <-> c se tumači kao a <-> (b <-> c)
+-- a <-> b <-> c se tumaci kao a <-> (b <-> c)
 iffParser :: ReadP Formula
 iffParser = chainr1 implicationParser (Iff <$ symbol "<->")
 
--- a -> b -> c se tumači kao a -> (b -> c)
+-- a -> b -> c se tumaci kao a -> (b -> c)
 implicationParser :: ReadP Formula
 implicationParser = chainr1 disjunctionParser (Imp <$ symbol "->")
 
 -- chainl1 povezuje iste operatora levo-asocijativno:
--- a | b | c se tumači kao (a | b) | c.
+-- a | b | c se tumaci kao (a | b) | c.
 disjunctionParser :: ReadP Formula
 disjunctionParser = chainl1 conjunctionParser (Or <$ symbol "|")
 
--- a & b & c se tumači kao (a & b) & c.
+-- a & b & c se tumaci kao (a & b) & c.
 conjunctionParser :: ReadP Formula
 conjunctionParser = chainl1 negationParser (And <$ symbol "&")
 

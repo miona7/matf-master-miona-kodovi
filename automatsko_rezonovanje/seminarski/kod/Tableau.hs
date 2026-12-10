@@ -29,7 +29,7 @@ data Tableau = Closed [Formula] String
     | BetaNode Formula Tableau Tableau
     deriving (Eq, Show)
 
--- klasifikacija po Smalijanovim alfa i betaa pravilima
+-- klasifikacija po Smalijanovim alfa i beta pravilima
 classifyFormula :: Formula -> RuleType
 classifyFormula f = 
     case f of
@@ -55,7 +55,6 @@ findContradiction fs
     where
         go [] = Nothing
         go (x:xs) 
-            -- ako se u listi nalazi Not x, isti literal i njegova negacija su kontradikcija
             | Not x `elem` fs = Just ("Contradiction: " ++ show x ++ " and " ++ show (Not x))
             | otherwise = go xs
 
