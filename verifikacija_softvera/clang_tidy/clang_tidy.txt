@@ -1,0 +1,67 @@
+Skripta je prošla bez grešaka (0 grešaka kompajliranja), i dobila si 231 jedinstveni nalaz u 
+zaglavljima biblioteke. Ovo je dobra polazna slika, jer je glavnina nalaza stilske prirode.
+
+
+Šta pokazuje prvih 10 provera (209 od 231 nalaza):
+Provera	                                        |   Broj    |   Moj preliminarni utisak
+modernize-type-traits	                        |   61	    |   Predlaže std::foo_t<T> i std::foo_v<T> umesto typename std::foo<T>::type i ::value. Te skraćenice postoje tek od C++14/17, pa je ovo verovatno neprikladno za biblioteku koja podržava C++11 (proveri u README-u robin-map-a koji standard podržava).
+readability-uppercase-literal-suffix	        |   59	    |   Predlaže 0.5F umesto 0.5f i 1U umesto 1u. U kodu koji si mi poslala ima literala kao 0.5f i 0.2f. Čist stil, bez uticaja na ponašanje.
+cppcoreguidelines-pro-bounds-pointer-arithmetic	|   45	    |   Aritmetika nad pokazivačima. Biblioteka drži niz bucket-a preko sirovog pokazivača (m_buckets), pa je ovo očekivano po dizajnu radi performansi. Sa stanovišta sigurnosti je ipak bitno mesto, jer su tu mogući pristupi van granica, pa zaslužuje pominjanje u izveštaju i fuzzing.
+modernize-use-auto	                            |   13	    |   Stil.
+cppcoreguidelines-macro-usage + macro-to-enum	|   8 + 4	|   Biblioteka koristi makroe poput TSL_RH_THROW_OR_TERMINATE, TSL_RH_UNUSED i tsl_rh_assert (videli smo ih u deserialize_impl). Oni imaju razlog (zavise od toga da li su izuzeci uključeni, ne mogu da se zamene funkcijom). Treba pogledati koji su to makroi.
+readability-else-after-return	                |   6	    |   Stil.
+cppcoreguidelines-pro-type-member-init	        |   5	    |   Zanimljivo: isto kao Cppcheck-ov uninitMemberVar. Ako se poklapa sa bucket_entry::m_value, to je nalaz u kom se dva alata slažu, što je dobar materijal za izveštaj. Proveri linije.
+noexcept-swap	                                |   5	    |   Predlaže da swap bude noexcept. Moguće da je to stvarna sugestija (može da utiče na ponašanje kontejnera), ali treba proveriti da li biblioteka već ima uslovni noexcept(...).
+hicpp-explicit-conversions	                    |   3	    |   Verovatno isti nalazi kao Cppcheck-ov noExplicitConstructor (robin_iterator, bucket_entry), što bi bio drugi slučaj slaganja dva alata. To je hipoteza koju treba proveriti.
+
+Preostalih 22 nalaza ne vidim. Posebno me zanimaju bugprone-* i clang-analyzer-*, 
+jer su to provere koje najčešće ukazuju na prave greške. Nisu u prvih deset, pa ih je malo 
+ili nema nijedne.
+
+Šta mi treba
+bash
+cat results/clang_tidy_library_by_check.txt
+grep -E 'bugprone|clang-analyzer' results/clang_tidy_library.txt
+grep -E 'pro-type-member-init|noexcept-swap|explicit-conversions|macro-usage|macro-to-enum' results/clang_tidy_library.txt
+grep pointer-arithmetic results/clang_tidy_library.txt | head -n 8
+
+Prva komanda daje celu raspodelu, druga pokazuje da li ima nalaza koji liče na prave greške, 
+a ostale daju konkretne linije za provere koje treba ručno razvrstati. 
+
+Napisala sam ClangTidy.md i poslala ga. Stavi ga u clang_tidy/ pored skripte. Isti princip kao kod Cppcheck-a: popunjeno je sve što mogu da izvedem iz tvojih izlaza, a [TODO] stoji tamo gde zaključak zavisi od koda koji nisam videla.
+
+
+Šta pokazuju rezultati:
+
+231 jedinstven nalaz, 0 grešaka kompajliranja, nijedan nalaz iz clang-analyzer-*.
+
+Većina je stil ili posledica dizajna: modernize-type-traits (61) i uppercase-literal-suffix (59), 
+pa pointer aritmetika (45) i makroi (12). Ovo je očekivano za biblioteku optimizovanu za brzinu.
+
+Samo 4 bugprone-* nalaza, to je ono što najviše liči na prave greške.
+
+Šta je zanimljivo, a treba da proveriš:
+1. bugprone-use-after-move, robin_hash.h:207-208: najvažniji nalaz. Verovatno je u pitanju premeštajući 
+konstruktor (robin_hash(robin_hash&&)). Moja hipoteza je da je to lažan alarm zbog delimičnog 
+premeštanja, ali to mora da potvrdiš čitanjem koda.
+
+2. Preklapanje sa drugim alatima (to je lep materijal za izveštaj, jer ga ne bi našla da gledaš alate odvojeno):
+- bucket_entry::m_value na linijama 171 i 178 prijavili su i Cppcheck (uninitMemberVar) i clang-tidy;
+
+- linije 178 i 450 prijavljene su i kao noExplicitConstructor (Cppcheck) i explicit-conversions (tidy);
+
+- konstruktor na liniji 530 flagovao je Lizard (6 parametara) i clang-tidy (neinicijalizovana tri člana).
+
+3. bugprone-narrowing-conversions (robin_growth_policy.h:237) i bugprone-sizeof-expression 
+(robin_hash.h:324): otvori linije i opiši kako se vrednost koristi.
+
+4. C++ standard: modernize-type-traits i modernize-concat-nested-namespaces predlažu novije 
+funkcije jezika. Proveri koji standard robin-map podržava (README) i sa kojim -std= su testovi 
+prevedeni: grep -o '\-std=[a-z+0-9]*' build/clang_tidy/compile_commands.json | sort -u.
+
+5. noexcept-swap (5 mesta) i explicit-conversions za robin_hash.h:464.
+
+Kad popuniš [TODO] mesta, obriši oznake. Tvrdnje o makroima (da TSL_RH_THROW_OR_TERMINATE 
+zavisi od izuzetaka) izvedene su iz imena i upotrebe, a ne iz koda makroa, pa to proveri na 
+linijama 40-82 u robin_growth_policy.h pre nego što to braniš.
+a krenemo sa sledećim.
