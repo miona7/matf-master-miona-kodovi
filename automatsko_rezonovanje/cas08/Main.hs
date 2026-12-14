@@ -1,9 +1,9 @@
 module Main where
 
-import System.Environment as Sys
+import System.Environment (getArgs)
 import qualified Data.Map as Map
 import qualified Data.Set as Set
-import Data.List (find)
+import Data.List (find, sortOn)
 
 type Atom = Int
 type Literal = Int
@@ -43,13 +43,13 @@ assignLiteral :: Literal -> Valuation -> Valuation
 assignLiteral l v = Map.insert (abs l) (l > 0) v
 
 pureLiterals :: CNF -> [Literal]
-pureLiterals cnf = pureTrueLiterals ++ pureFalseLiterals
+pureLiterals cnf = sortOn (abs) $ pureTrueLiterals ++ pureFalseLiterals
     where
         trueLiterals = Set.fromList [l | c <- cnf, l <- c, l > 0]
         falseLiterals = Set.fromList [abs l | c <- cnf, l <- c, l < 0]
 
         pureTrueLiterals = Set.toList $ Set.difference trueLiterals falseLiterals
-        pureFalseLiterals = map (* (-1)) $ Set.toList $ Set.difference falseLiterals trueLiterals
+        pureFalseLiterals = map negate $ Set.toList $ Set.difference falseLiterals trueLiterals
 
 nextAtom :: Int -> Valuation -> Maybe Atom
 nextAtom n v = find (\l -> literalValue v l == Nothing) [1..n]
@@ -66,19 +66,16 @@ solve cnf n = dpll initVal
         initVal = foldr assignLiteral Map.empty (pureLiterals cnf) 
         dpll v 
             | hasConflict v cnf = Nothing
-            | Just l <- findUnitLiteral v cnf = dpll $ assignLiteral l v
-            | all (clauseSatisfied v) cnf = Just v
-            | otherwise = case nextAtom n v of
-                Nothing -> Nothing -- svi atomi dodeljeni, a formula nije zadovoljena 
-                Just a -> case dpll (Map.insert a True v) of
-                    Just sol -> Just sol
-                    Nothing -> dpll (Map.insert a False v)
+            | Just literal <- findUnitLiteral v cnf = dpll $ assignLiteral literal v
+            | all (clauseSatisfied v) cnf = Just v -- optimizacija -> ako su sve klauze zadovoljenje resnje je ponekad parcijalna valuacija, tj nemamo vrednosti za sve promenljive u resenju
+            | Just atom <- nextAtom n v = case dpll (Map.insert atom True v) of
+                Just sol -> Just sol
+                Nothing -> dpll (Map.insert atom False v)
+            | otherwise = Just v
 
 splitClauses :: [Literal] -> CNF
 splitClauses [] = []
-splitClauses literals
-    | null clause = splitClauses remaining
-    | otherwise = clause : splitClauses remaining
+splitClauses literals = clause : splitClauses remaining
     where
         clause = takeWhile (/= 0) literals
         remaining = drop 1 $ dropWhile (/= 0) literals
@@ -96,10 +93,10 @@ parseDimacs text =
     in (count, cnf)
 
 formatSolution :: Maybe Valuation -> String
-formatSolution Nothing = "UNSAT"
+formatSolution Nothing = "UNSAT\n"
 formatSolution (Just valuation) = "SAT\n" ++ res ++ " 0\n"
     where
-        res = unwords $ map show [if val then a else -a | (a, val) <- Map.toList valuation]
+        res = unwords $ map show [if val then a else negate a | (a, val) <- Map.toList valuation]
 
 writeSolution :: FilePath -> Maybe Valuation -> IO ()
 writeSolution file val = 
@@ -108,17 +105,15 @@ writeSolution file val =
 
 main :: IO ()
 main = do
-    (a:_) <- Sys.getArgs
-     
-    file <- readFile a
+    args <- getArgs
 
-    let (c, cnf) = parseDimacs $ file
-
-    let valuation = solve cnf c
-
-    let res = formatSolution valuation
-
-    writeFile "model.out" res
+    case args of
+        [filePath] -> do
+            input <- readFile filePath
+            let (count, cnf) = parseDimacs input
+            let valuation = solve cnf count
+            writeSolution "model.out" valuation
+        _ -> putStrLn "Usage: ./Main filePath"
 
     {-
     let val = Map.fromList [(1, True), (2, False)]
