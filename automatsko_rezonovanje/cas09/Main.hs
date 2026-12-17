@@ -58,6 +58,7 @@ type DomainFunction = [Int] -> Int
 -- predstavlja interpretaciju predikata (relacija)
 type DomainRelation = [Int] -> Bool
 
+-- struktura (model) spaja signaturu, domen i konkretne interpretacije funkcija i relacija
 data LStructure = LStructure {
     signature :: Signature,
     domain :: Domain,
@@ -67,12 +68,14 @@ data LStructure = LStructure {
 
 type Valuation = Map.Map String Int
 
+-- proverava da li su svi funkcijski simboli u termu prisutni u signaturi i imaju tačan broj argumenata
 checkTermSignature :: Term -> Signature -> Bool
 checkTermSignature (Variable _) _ = True
 checkTermSignature (Function symbol args) signature = 
     Map.lookup symbol (functionArities signature) == Just (length args)
     && all (\term -> checkTermSignature term signature) args
 
+-- proverava da li su svi relacijski i funkcijski simboli u formuli usklađeni sa signaturom
 checkSignature :: Formula -> Signature -> Bool
 checkSignature TRUE _ = True
 checkSignature FALSE _ = True
@@ -87,6 +90,7 @@ checkSignature (Iff f g) signature = checkSignature f signature && checkSignatur
 checkSignature (Forall _ f) signature = checkSignature f signature
 checkSignature (Exists _ f) signature = checkSignature f signature
 
+-- izračunava celobrojnu vrednost terma u zadatoj strukturi i valuaciji
 evaluateTerm :: Term -> LStructure -> Valuation -> Int
 evaluateTerm (Variable name) _ valuation = fromMaybe (error "Variable not in valuation") (Map.lookup name valuation)
 evaluateTerm (Function symbol args) structure valuation = 
@@ -94,6 +98,7 @@ evaluateTerm (Function symbol args) structure valuation =
     where
         argsList = map (\term -> evaluateTerm term structure valuation) args
 
+-- određuje istinitosnu vrednost formule u zadatoj strukturi i valuaciji
 evaluate :: Formula -> LStructure -> Valuation -> Bool
 evaluate TRUE _ _ = True
 evaluate FALSE _ _ = False
@@ -111,41 +116,108 @@ evaluate (Forall var f) structure valuation =
 evaluate (Exists var f) structure valuation = 
     any (\value -> evaluate f structure (Map.insert var value valuation)) (Set.toList $ domain structure)
 
+-- vraća skup svih promenljivih koje se pojavljuju u termu
 termVariables :: Term -> Set String
 termVariables (Variable name) = Set.singleton name
 termVariables (Function _ args) = Set.unions (map termVariables args)
 
+-- vraća skup svih promenljivih u formuli (i slobodnih i vezanih kvantifikatorima)
 allVariables :: Formula -> Set String
-allVariables = undefined
+allVariables TRUE = Set.empty
+allVariables FALSE = Set.empty
+allVariables (Atom _ args) = Set.unions (map termVariables args)
+allVariables (Not f) = allVariables f
+allVariables (And f g) = Set.union (allVariables f) (allVariables g)
+allVariables (Or f g) = Set.union (allVariables f) (allVariables g)
+allVariables (Imp f g) = Set.union (allVariables f) (allVariables g)
+allVariables (Iff f g) = Set.union (allVariables f) (allVariables g)
+allVariables (Forall var f) = Set.insert var (allVariables f)
+allVariables (Exists var f) = Set.insert var (allVariables f)
 
+-- vraća skup slobodnih promenljivih u formuli (one koje nisu unutar opsega odgovarajućeg kvantifikatora)
 freeVariables :: Formula -> Set String
-freeVariables = undefined
+freeVariables TRUE = Set.empty
+freeVariables FALSE = Set.empty
+freeVariables (Atom _ args) = Set.unions (map termVariables args)
+freeVariables (Not f) = freeVariables f
+freeVariables (And f g) = Set.union (freeVariables f) (freeVariables g)
+freeVariables (Or f g) = Set.union (freeVariables f) (freeVariables g)
+freeVariables (Imp f g) = Set.union (freeVariables f) (freeVariables g)
+freeVariables (Iff f g) = Set.union (freeVariables f) (freeVariables g)
+freeVariables (Forall var f) = Set.delete var (freeVariables f)
+freeVariables (Exists var f) = Set.delete var (freeVariables f)
 
+-- proverava da li se promenljiva 'var' pojavljuje u datom termu
 containsTermVariable :: Term -> String -> Bool
-containsTermVariable = undefined
+containsTermVariable (Variable name) var = name == var
+containsTermVariable term var = Set.member var (termVariables term)
 
+-- proverava da li se promenljiva 'var' pojavljuje u formuli;
+-- 'allowBounded = True' gleda sve promenljive, a 'False' samo slobodne
 containsVariable :: Formula -> String -> Bool -> Bool
-containsVariable = undefined
+containsVariable f var allowBounded
+    | allowBounded = Set.member var (allVariables f)
+    | otherwise = Set.member var (freeVariables f)
 
 freshVariable :: Formula -> Term -> String
-freshVariable = undefined
+freshVariable formula term =
+    head [candidate | num <- [1..]
+                    , let candidate = "u" ++ show num
+                    , Set.notMember candidate usedVariables]
+    where
+        usedVariables = Set.union (allVariables formula) (termVariables term)
 
 substituteTerm :: Term -> String -> Term -> Term
-substituteTerm = undefined
+substituteTerm term@(Variable name) var replacement
+    | name == var = replacement
+    | otherwise = term
+substituteTerm (Function symbol args) var replacement = 
+    Function symbol $ map (\term -> substituteTerm term var replacement) args
 
+-- pomoćna funkcija za supstituciju unutar kvantifikovane formule (Forall ili Exists)
+-- pazimo da ne "zarobimo" slobodne promenljive iz 'replacement' u kvantifikator 'bound'
 substituteQuantifier
-    :: (String -> Formula -> Formula)
+    :: (String -> Formula -> Formula) -- konstruktor kvantifikatora (Forall ili Exists)
+    -> Formula -- polazna kvantifikovana formula
+    -> String -- vezana promenljiva kvantifikatora
+    -> Formula -- telo kvantifikatora
+    -> String -- promenljiva koju menjamo
+    -> Term -- term kojim menjamo
     -> Formula
-    -> String
-    -> Formula
-    -> String
-    -> Term
-    -> Formula
-substituteQuantifier = undefined
+substituteQuantifier constructor quantified bound formula variable replacement
+    -- ako kvantifikator već vezuje promenljivu koju menjamo, unutrašnja pojavljivanja nisu slobodna
+    | bound == variable = quantified
+    -- ako se 'variable' uopšte ne pojavljuje slobodno u telu formule, nema šta da se menja
+    | not (containsVariable formula variable False) = quantified
+    -- ako 'replacement' sadrži vezanu promenljivu 'bound', prvo preimenujemo 'bound' u svežu promenljivu
+    -- da ne bi došlo do neželjenog vezivanja (capture-avoiding substitution)
+    | containsTermVariable replacement bound = constructor fresh (substituteFormula renamed variable replacement)
+    -- inače bezbedno nastavljamo supstituciju unutar tela
+    | otherwise = constructor bound (substituteFormula formula variable replacement)
+    where
+        fresh = freshVariable quantified replacement
+        renamed = substituteFormula formula bound (Variable fresh)
 
+-- zamenjuje sva slobodna pojavljivanja promenljive 'var' u formuli termom 'replacement'
 substituteFormula :: Formula -> String -> Term -> Formula
-substituteFormula = undefined
-
+substituteFormula TRUE _ _ = TRUE
+substituteFormula FALSE _ _ = FALSE
+substituteFormula (Atom symbol args) var replacement = 
+    Atom symbol $ map (\term -> substituteTerm term var replacement) args
+substituteFormula (Not f) var replacement = Not $ substituteFormula f var replacement
+substituteFormula (And f g) var replacement = 
+    And (substituteFormula f var replacement) (substituteFormula g var replacement)
+substituteFormula (Or f g) var replacement = 
+    Or (substituteFormula f var replacement) (substituteFormula g var replacement)
+substituteFormula (Imp f g) var replacement = 
+    Imp (substituteFormula f var replacement) (substituteFormula g var replacement)
+substituteFormula (Iff f g) var replacement = 
+    Iff (substituteFormula f var replacement) (substituteFormula g var replacement)
+substituteFormula formula@(Forall var f) variable replacement = 
+    substituteQuantifier Forall formula var f variable replacement
+substituteFormula formula@(Exists var f) variable replacement = 
+    substituteQuantifier Exists formula var f variable replacement
+    
 moduloFourSignature :: Signature
 moduloFourSignature =
     Signature
@@ -237,7 +309,6 @@ substitution =
         yPlusOne = Function "+" [y, one]
         evenX = Atom "even" [x]
         existsY = Exists "y" (Or evenX (Not evenX))
-
 
 main :: IO ()
 main = do 
