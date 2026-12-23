@@ -98,6 +98,77 @@ freeVariables (Iff f g) = Set.union (freeVariables f) (freeVariables g)
 freeVariables (Forall var f) = Set.delete var (freeVariables f)
 freeVariables (Exists var f) = Set.delete var (freeVariables f)
 
+-- proverava da li se promenljiva 'var' pojavljuje u datom termu
+containsTermVariable :: Term -> String -> Bool
+containsTermVariable (Variable name) var = name == var
+containsTermVariable term var = Set.member var (termVariables term)
+
+-- proverava da li se promenljiva 'var' pojavljuje u formuli;
+-- 'allowBounded = True' gleda sve promenljive, a 'False' samo slobodne
+containsVariable :: Formula -> String -> Bool -> Bool
+containsVariable f var allowBounded
+    | allowBounded = Set.member var (allVariables f)
+    | otherwise = Set.member var (freeVariables f)
+    
+freshVariable :: Formula -> Term -> String
+freshVariable formula term =
+    head [candidate | num <- [1..]
+                    , let candidate = "u" ++ show num
+                    , Set.notMember candidate usedVariables]
+    where
+        usedVariables = Set.union (allVariables formula) (termVariables term)
+
+substituteTerm :: Term -> String -> Term -> Term
+substituteTerm term@(Variable name) var replacement
+    | name == var = replacement
+    | otherwise = term
+substituteTerm (Function symbol args) var replacement = 
+    Function symbol $ map (\term -> substituteTerm term var replacement) args
+
+-- pomoćna funkcija za supstituciju unutar kvantifikovane formule (Forall ili Exists)
+-- pazimo da ne "zarobimo" slobodne promenljive iz 'replacement' u kvantifikator 'bound'
+substituteQuantifier
+    :: (String -> Formula -> Formula) -- konstruktor kvantifikatora (Forall ili Exists)
+    -> Formula -- polazna kvantifikovana formula
+    -> String -- vezana promenljiva kvantifikatora
+    -> Formula -- telo kvantifikatora
+    -> String -- promenljiva koju menjamo
+    -> Term -- term kojim menjamo
+    -> Formula
+substituteQuantifier constructor quantified bound formula variable replacement
+    -- ako kvantifikator već vezuje promenljivu koju menjamo, unutrašnja pojavljivanja nisu slobodna
+    | bound == variable = quantified
+    -- ako se 'variable' uopšte ne pojavljuje slobodno u telu formule, nema šta da se menja
+    | not (containsVariable formula variable False) = quantified
+    -- ako 'replacement' sadrži vezanu promenljivu 'bound', prvo preimenujemo 'bound' u svežu promenljivu
+    -- da ne bi došlo do neželjenog vezivanja (capture-avoiding substitution)
+    | containsTermVariable replacement bound = constructor fresh (substituteFormula renamed variable replacement)
+    -- inače bezbedno nastavljamo supstituciju unutar tela
+    | otherwise = constructor bound (substituteFormula formula variable replacement)
+    where
+        fresh = freshVariable quantified replacement
+        renamed = substituteFormula formula bound (Variable fresh)
+
+-- zamenjuje sva slobodna pojavljivanja promenljive 'var' u formuli termom 'replacement'
+substituteFormula :: Formula -> String -> Term -> Formula
+substituteFormula TRUE _ _ = TRUE
+substituteFormula FALSE _ _ = FALSE
+substituteFormula (Atom symbol args) var replacement = 
+    Atom symbol $ map (\term -> substituteTerm term var replacement) args
+substituteFormula (Not f) var replacement = Not $ substituteFormula f var replacement
+substituteFormula (And f g) var replacement = 
+    And (substituteFormula f var replacement) (substituteFormula g var replacement)
+substituteFormula (Or f g) var replacement = 
+    Or (substituteFormula f var replacement) (substituteFormula g var replacement)
+substituteFormula (Imp f g) var replacement = 
+    Imp (substituteFormula f var replacement) (substituteFormula g var replacement)
+substituteFormula (Iff f g) var replacement = 
+    Iff (substituteFormula f var replacement) (substituteFormula g var replacement)
+substituteFormula formula@(Forall var f) variable replacement = 
+    substituteQuantifier Forall formula var f variable replacement
+substituteFormula formula@(Exists var f) variable replacement = 
+    substituteQuantifier Exists formula var f variable replacement
+
 simplify :: Formula -> Formula
 simplify TRUE = TRUE
 simplify FALSE = FALSE
@@ -157,29 +228,57 @@ nnfNot (Forall var f) = Exists var (nnfNot f)
 nnfNot (Exists var f) = Forall var (nnfNot f)
 
 freshVariableForFormulas :: Formula -> Formula -> String
-freshVariableForFormulas = undefined
-
+freshVariableForFormulas f g =
+    head [candidate | num <- [1..]
+                    , let candidate = "u" ++ show num
+                    , Set.notMember candidate usedVariables]
+    where 
+        usedVariables = Set.union (allVariables f) (allVariables g)
+        
 pullFromLeft
-    :: (String -> Formula -> Formula)
-    -> (Formula -> Formula -> Formula)
-    -> String -> Formula -> Formula -> Formula
-pullFromLeft = undefined
+    :: (String -> Formula -> Formula) -- konstruktor kvantifikatora
+    -> (Formula -> Formula -> Formula) -- konstruktor binarnog veznika
+    -> String -- ime vezane promenljive
+    -> Formula -- telo levog kvantifikatora
+    -> Formula -- desna podformula
+    -> Formula
+pullFromLeft quantifier constructor var left right
+    | Set.notMember var (allVariables right) = quantifier var $ constructor left right
+    | otherwise = quantifier fresh $ constructor renamed right
+    where
+        fresh = freshVariableForFormulas left right
+        renamed = substituteFormula left var (Variable fresh)
 
 pullFromRight
     :: (String -> Formula -> Formula)
     -> (Formula -> Formula -> Formula)
-    -> String -> Formula -> Formula -> Formula
-pullFromRight = undefined
+    -> String
+    -> Formula -- leva podformula
+    -> Formula -- telo desnog kvantifikatora
+    -> Formula
+pullFromRight quantifier constructor var left right
+    | Set.notMember var (allVariables left) = quantifier var $ constructor left right
+    | otherwise = quantifier fresh $ constructor left renamed
+    where
+        fresh = freshVariableForFormulas left right
+        renamed = substituteFormula right var (Variable fresh)
 
 pullBinary
-    :: (Formula -> Formula -> Formula)
-    -> Formula -> Formula -> Formula
+    :: (Formula -> Formula -> Formula) -- konstruktor binarnog veznika
+    -> Formula -- leva podformula
+    -> Formula -- desna podformula
+    -> Formula
 pullBinary = undefined
 
 mergeQuantifiers
-    :: (String -> Formula -> Formula)
-    -> (Formula -> Formula -> Formula)
-    -> String -> Formula -> String -> Formula -> Formula
+    :: (String -> Formula -> Formula) -- konstruktor kvantifikatora
+    -> (Formula -> Formula -> Formula) -- konstruktor binarnog veznika
+    -> String -- ime vezane promenljive u levoj formuli
+    -> Formula -- leva formula
+    -> String -- ime vezane promenljive u desnoj formuli
+    -> Formula -- desna formula
+    -> Formula
+-- mergeQuantifiers Forall And varLeft left varRight right = 
 mergeQuantifiers = undefined
 
 pullQuantifiers :: Formula -> Formula
@@ -221,3 +320,5 @@ main = do
 
     let f2 = Not (Forall "x" (Imp (Atom "P" [Variable "x"]) (Exists "y" (Atom "Q" [Variable "x", Variable "y"]))))
     print $ nnf f2
+    
+    print $ pullFromLeft Forall And "x" (Atom "P" [Variable "x"]) (Atom "Q" [Variable "x"])
