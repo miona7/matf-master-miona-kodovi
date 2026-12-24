@@ -194,6 +194,7 @@ simplify (Iff f g) = simplify $ And (Imp f g) (Imp g f)
 simplify (Forall var f) = simplifyQuantifier Forall var f
 simplify (Exists var f) = simplifyQuantifier Exists var f
 
+-- pojednostavljuje univerzalno ili egzistencijalno kvantifikovanu formulu
 simplifyQuantifier
     :: (String -> Formula -> Formula) -- konstruktor kvantifikatora
     -> String -- ime vezane promenljive
@@ -235,6 +236,7 @@ freshVariableForFormulas f g =
     where 
         usedVariables = Set.union (allVariables f) (allVariables g)
         
+-- izvlaci kvantifikator ispred binarnog veznika kada se kvantifikovana podformula nalazi na levoj strani
 pullFromLeft
     :: (String -> Formula -> Formula) -- konstruktor kvantifikatora
     -> (Formula -> Formula -> Formula) -- konstruktor binarnog veznika
@@ -243,12 +245,13 @@ pullFromLeft
     -> Formula -- desna podformula
     -> Formula
 pullFromLeft quantifier constructor var left right
-    | Set.notMember var (allVariables right) = quantifier var $ constructor left right
-    | otherwise = quantifier fresh $ constructor renamed right
+    | Set.notMember var (allVariables right) = quantifier var $ pullQuantifiers (constructor left right)
+    | otherwise = quantifier fresh $ pullQuantifiers (constructor renamed right)
     where
         fresh = freshVariableForFormulas left right
         renamed = substituteFormula left var (Variable fresh)
 
+-- izvlaci kvantifikator ispred binarnog veznika kada se kvantifikovana podformula nalazi na desnoj strani
 pullFromRight
     :: (String -> Formula -> Formula)
     -> (Formula -> Formula -> Formula)
@@ -257,19 +260,26 @@ pullFromRight
     -> Formula -- telo desnog kvantifikatora
     -> Formula
 pullFromRight quantifier constructor var left right
-    | Set.notMember var (allVariables left) = quantifier var $ constructor left right
-    | otherwise = quantifier fresh $ constructor left renamed
+    | Set.notMember var (allVariables left) = quantifier var $ pullQuantifiers (constructor left right)
+    | otherwise = quantifier fresh $ pullQuantifiers (constructor left renamed)
     where
         fresh = freshVariableForFormulas left right
         renamed = substituteFormula right var (Variable fresh)
 
+-- poziva odgovarajuću funkciju za izvlačenje kvantifikatora iz prosleđenog binarnog veznika
 pullBinary
     :: (Formula -> Formula -> Formula) -- konstruktor binarnog veznika
     -> Formula -- leva podformula
     -> Formula -- desna podformula
     -> Formula
-pullBinary = undefined
+pullBinary constructor (Forall var f) right = pullFromLeft Forall constructor var f right
+pullBinary constructor (Exists var f) right = pullFromLeft Exists constructor var f right
+pullBinary constructor left (Forall var f) = pullFromRight Forall constructor var left f
+pullBinary constructor left (Exists var f) = pullFromRight Exists constructor var left f
+pullBinary constructor left right = constructor left right
 
+-- kombinuje dva vodeća univerzalna kvantifikatora pod konjunkcijom, odnosno
+-- dva vodeća egzistencijalna kvantifikatora pod disjunkcijom
 mergeQuantifiers
     :: (String -> Formula -> Formula) -- konstruktor kvantifikatora
     -> (Formula -> Formula -> Formula) -- konstruktor binarnog veznika
@@ -278,29 +288,86 @@ mergeQuantifiers
     -> String -- ime vezane promenljive u desnoj formuli
     -> Formula -- desna formula
     -> Formula
--- mergeQuantifiers Forall And varLeft left varRight right = 
-mergeQuantifiers = undefined
+mergeQuantifiers quantifier constructor varLeft left varRight right = 
+    quantifier fresh $ pullQuantifiers (constructor leftFresh rightFresh)
+    where 
+        fresh = freshVariableForFormulas left right
+        leftFresh = substituteFormula left varLeft (Variable fresh)
+        rightFresh = substituteFormula right varRight (Variable fresh)
 
+-- prima formulu povezanu binarnim veznikom i rekurzivno izvlači kvantifikatore iz nje
 pullQuantifiers :: Formula -> Formula
-pullQuantifiers = undefined
+pullQuantifiers TRUE = TRUE
+pullQuantifiers FALSE = FALSE
+pullQuantifiers atom@(Atom _ _) = atom
+pullQuantifiers (Not f) = Not $ pullQuantifiers f
+pullQuantifiers (And f g) = case (pullQuantifiers f, pullQuantifiers g) of
+    (Forall x f', Forall y g') -> mergeQuantifiers Forall And x f' y g'
+    (f', g') -> pullBinary And f' g'
+pullQuantifiers (Or f g) = case (pullQuantifiers f, pullQuantifiers g) of
+    (Exists x f', Exists y g') -> mergeQuantifiers Exists Or x f' y g'
+    (f', g') -> pullBinary Or f' g'
+-- pullQuantifiers (Imp f g) = pullQuantifiers $ Or (Not f) g -- Or (Not $ pullQuantifiers f) (pullQuantifiers g)
+pullQuantifiers (Imp f g) = pullBinary Imp (pullQuantifiers f) (pullQuantifiers g)
+-- pullQuantifiers (Iff f g) = pullQuantifiers $ And (Imp f g) (Imp g f)
+pullQuantifiers (Iff f g) = pullBinary Iff (pullQuantifiers f) (pullQuantifiers g)
+pullQuantifiers (Forall var f) = Forall var $ pullQuantifiers f
+pullQuantifiers (Exists var f) = Exists var $ pullQuantifiers f
 
 prenex :: Formula -> Formula
-prenex = undefined
+prenex = pullQuantifiers
+{-
+prenex TRUE = TRUE
+prenex FALSE = FALSE
+prenex atom@(Atom _ _) = atom
+prenex (Not f) = Not (pullQuantifiers f)
+prenex (And f g) = pullBinary And (pullQuantifiers f) (pullQuantifiers g)
+prenex (Or f g) = pullBinary Or (pullQuantifiers f) (pullQuantifiers g)
+prenex (Imp f g) = pullBinary Imp (pullQuantifiers f) (pullQuantifiers g)
+prenex (Iff f g) = pullBinary Iff (pullQuantifiers f) (pullQuantifiers g)
+prenex (Forall var f) = Forall var (pullQuantifiers f)
+prenex (Exists var f) = Exists var (pullQuantifiers f)
+-}
 
 prenexNormalForm :: Formula -> Formula
-prenexNormalForm = undefined
+prenexNormalForm = prenex . nnf . simplify
 
+-- generiše novi funkcijski simbol zadate arnosti, koji se ne pojavljuje u prosleđenoj signaturi, i vraća proširenu signaturu
 freshFunctionSymbol :: Int -> Signature -> (String, Signature)
-freshFunctionSymbol = undefined
+freshFunctionSymbol arity signature = 
+    let 
+        fresh = head [candidate | num <- [1..]
+                    , let candidate = "f" ++ show num
+                    , Map.notMember candidate (functionArities signature)]
+        newSignature = signature {
+            functionArities = Map.insert fresh arity (functionArities signature) 
+        }
+    in (fresh, newSignature)
 
+-- skolemizuje formulu u preneks normalnoj formi
 skolemWithUniversals
-    :: Formula -> Signature -> Set String
+    :: Formula -> Signature
+    -> Set String -- prethodno uvedene univerzalno kvantifikovane promenljive od kojih zavise novi Skolemovi termovi
     -> (Formula, Signature)
-skolemWithUniversals = undefined
+-- A: zapamti promenljivu i idi dalje
+skolemWithUniversals (Forall var f) signature universals = 
+    let (f', sig') = skolemWithUniversals f signature (Set.insert var universals)
+    in (Forall var f', sig')
+-- E: ukloni kvantifikator i zameni var novim termom f(x1, ..., xn)
+skolemWithUniversals (Exists var f) signature universals =
+    let
+        args = map Variable (Set.toList universals)
+        (fresh, sig') = freshFunctionSymbol (length args) signature
+        f' = substituteFormula f var (Function fresh args)
+    in skolemWithUniversals f' sig' universals
+-- nema vise kvantifikatora
+skolemWithUniversals f sig _ = (f, sig)
 
 skolem :: Formula -> Signature -> (Formula, Signature)
-skolem = undefined
+skolem formula signature = skolemWithUniversals formula signature (freeVariables formula)
 
+-- za dve formule bez kvantifikatora, zadate u KNF, vraća formulu u KNF 
+-- distributivnost: (f1 & f2) | g  =  (f1 | g) & (f2 | g)
 distributeOr :: Formula -> Formula -> Formula
 distributeOr = undefined
 
@@ -322,3 +389,39 @@ main = do
     print $ nnf f2
     
     print $ pullFromLeft Forall And "x" (Atom "P" [Variable "x"]) (Atom "Q" [Variable "x"])
+    
+    print $ mergeQuantifiers Forall And "x" (Atom "P" [Variable "x"]) "y" (Atom "Q" [Variable "y"])
+    
+    let f3 = And (Forall "x" (Forall "y" (Atom "P" [Variable "x", Variable "y"]))) (Forall "a" (Forall "b" (Atom "Q" [Variable "a", Variable "b"])))
+    print $ pullQuantifiers f3
+    
+    let f4 = And (Forall "x" (Atom "P" [Variable "x"])) (Exists "y" (Atom "Q" [Variable "y"]))
+    print $ prenexNormalForm f4
+    
+    let v = Variable
+    
+    let f5 = Forall "x" (Exists "y" (Forall "z" (Exists "w" (Atom "R" [v "x", v "y", v "z", v "w"]))))
+    
+    let emptySig = Signature Map.empty (Map.fromList [("R", 4)])
+    
+    let (g, sig') = skolem f5 emptySig
+    
+    print f5
+    
+    print g
+    
+    print (functionArities sig')
+
+    let f6 = Exists "x" (Forall "y" (Atom "P" [v "x", v "y"]))
+    
+    print $ fst (skolem f6 emptySig)
+    
+    let x = Variable "x"
+    
+    let fx = Function "f" [x]
+    
+    let f7 = Forall "x" (Or (Atom "P" [x]) (And (Atom "Q" [fx]) (Atom "R" [x, fx])))
+    
+    print $ cnf f7
+    
+    print $ toCNF f7
