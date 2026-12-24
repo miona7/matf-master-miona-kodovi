@@ -369,17 +369,35 @@ skolem formula signature = skolemWithUniversals formula signature (freeVariables
 -- za dve formule bez kvantifikatora, zadate u KNF, vraća formulu u KNF 
 -- distributivnost: (f1 & f2) | g  =  (f1 | g) & (f2 | g)
 distributeOr :: Formula -> Formula -> Formula
-distributeOr = undefined
+distributeOr (And f1 f2) g = And (distributeOr f1 g) (distributeOr f2 g)
+distributeOr f (And g1 g2) = And (distributeOr f g1) (distributeOr f g2)
+distributeOr f g = Or f g
 
+-- matricu zadate formule prevodi u logički ekvivalentnu konjunktivnu normalnu formu, uz očuvanje univerzalnog prefiksa
 cnf :: Formula -> Formula
-cnf = undefined
+cnf (Forall var f) = Forall var (cnf f)
+cnf (And f g) = And (cnf f) (cnf g)
+cnf (Or f g) = distributeOr f g
+cnf f = f
 
 type Clause = [Formula]
 type CNF = [Clause]
 
+-- formulu dobijenu funkcijom cnf predstavlja kao listu klauza
 toCNF :: Formula -> CNF
-toCNF = undefined
-
+toCNF = clauses . cnf
+    where
+        -- clauses sece po &
+        clauses (Forall _ f) = clauses f -- prefiks se odbacuje
+        clauses (And f g) = clauses f ++ clauses g
+        clauses TRUE = []
+        clauses FALSE = [[]]
+        clauses f = [literals f] -- nemamo & sto znaci da je u pitanju jedna klauza
+        
+        -- literals sece po |
+        literals (Or f g) = literals f ++ literals g -- skupi literale sa obe strane
+        literals f = [f] -- atom ili njegova negacija
+     
 main :: IO ()
 main = do
     let f1 = Forall "x" (And (Atom "P" [Variable "y"]) TRUE)
