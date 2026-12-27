@@ -26,7 +26,7 @@ commaSeparated (x:xs) = x ++ ", " ++ commaSeparated xs
 instance Show Term where
     show (Variable name) = name
     show (Function symbol []) = symbol -- ne zelimo da pise f()
-    show (Function symbol args) = symbol ++ "(" ++ commaSeparated (map show args) ++ ")" 
+    show (Function symbol args) = symbol ++ "(" ++ commaSeparated (map show args) ++ ")"
 
 instance Show Formula where
     show TRUE = "T"
@@ -38,14 +38,14 @@ instance Show Formula where
     show (Or f g) = "(" ++ show f ++ " | " ++ show g ++ ")"
     show (Imp f g) = "(" ++ show f ++ " -> " ++ show g ++ ")"
     show (Iff f g) = "(" ++ show f ++ " <-> " ++ show g ++ ")"
-    show (Forall var f) = "A" ++ var ++ ". " ++ show f 
-    show (Exists var f) = "E" ++ var ++ ". " ++ show f 
-    
+    show (Forall var f) = "A" ++ var ++ ". " ++ show f
+    show (Exists var f) = "E" ++ var ++ ". " ++ show f
+
 -- signatura (ili jezik) je skup nelogickih simbola (konstanti, funkcijskih i predikatskih simbola) zajedno sa njihovom arnošću, 
 -- koji definise „recnik” specificne teorije
 data Signature = Signature {
     functionArities :: Map.Map String Int,
-    relationArities :: Map.Map String Int 
+    relationArities :: Map.Map String Int
 }
 
 -- domen (ili univerzum) je neprazan skup svih objekata o kojima govorimo u nekoj konkretnoj interpretaciji
@@ -109,7 +109,7 @@ containsVariable :: Formula -> String -> Bool -> Bool
 containsVariable f var allowBounded
     | allowBounded = Set.member var (allVariables f)
     | otherwise = Set.member var (freeVariables f)
-    
+
 freshVariable :: Formula -> Term -> String
 freshVariable formula term =
     head [candidate | num <- [1..]
@@ -122,7 +122,7 @@ substituteTerm :: Term -> String -> Term -> Term
 substituteTerm term@(Variable name) var replacement
     | name == var = replacement
     | otherwise = term
-substituteTerm (Function symbol args) var replacement = 
+substituteTerm (Function symbol args) var replacement =
     Function symbol $ map (\term -> substituteTerm term var replacement) args
 
 -- pomoćna funkcija za supstituciju unutar kvantifikovane formule (Forall ili Exists)
@@ -153,20 +153,20 @@ substituteQuantifier constructor quantified bound formula variable replacement
 substituteFormula :: Formula -> String -> Term -> Formula
 substituteFormula TRUE _ _ = TRUE
 substituteFormula FALSE _ _ = FALSE
-substituteFormula (Atom symbol args) var replacement = 
+substituteFormula (Atom symbol args) var replacement =
     Atom symbol $ map (\term -> substituteTerm term var replacement) args
 substituteFormula (Not f) var replacement = Not $ substituteFormula f var replacement
-substituteFormula (And f g) var replacement = 
+substituteFormula (And f g) var replacement =
     And (substituteFormula f var replacement) (substituteFormula g var replacement)
-substituteFormula (Or f g) var replacement = 
+substituteFormula (Or f g) var replacement =
     Or (substituteFormula f var replacement) (substituteFormula g var replacement)
-substituteFormula (Imp f g) var replacement = 
+substituteFormula (Imp f g) var replacement =
     Imp (substituteFormula f var replacement) (substituteFormula g var replacement)
-substituteFormula (Iff f g) var replacement = 
+substituteFormula (Iff f g) var replacement =
     Iff (substituteFormula f var replacement) (substituteFormula g var replacement)
-substituteFormula formula@(Forall var f) variable replacement = 
+substituteFormula formula@(Forall var f) variable replacement =
     substituteQuantifier Forall formula var f variable replacement
-substituteFormula formula@(Exists var f) variable replacement = 
+substituteFormula formula@(Exists var f) variable replacement =
     substituteQuantifier Exists formula var f variable replacement
 
 simplify :: Formula -> Formula
@@ -215,7 +215,7 @@ nnf (Imp f g) = Or (nnfNot f) (nnf g)
 nnf (Iff f g) = Or (And (nnf f) (nnf g)) (And (nnfNot f) (nnfNot g))
 nnf (Forall var f) = Forall var (nnf f)
 nnf (Exists var f) = Exists var (nnf f)
- 
+
 nnfNot :: Formula -> Formula
 nnfNot TRUE = FALSE
 nnfNot FALSE = TRUE
@@ -233,9 +233,9 @@ freshVariableForFormulas f g =
     head [candidate | num <- [1..]
                     , let candidate = "u" ++ show num
                     , Set.notMember candidate usedVariables]
-    where 
+    where
         usedVariables = Set.union (allVariables f) (allVariables g)
-        
+
 -- izvlaci kvantifikator ispred binarnog veznika kada se kvantifikovana podformula nalazi na levoj strani
 pullFromLeft
     :: (String -> Formula -> Formula) -- konstruktor kvantifikatora
@@ -288,9 +288,9 @@ mergeQuantifiers
     -> String -- ime vezane promenljive u desnoj formuli
     -> Formula -- desna formula
     -> Formula
-mergeQuantifiers quantifier constructor varLeft left varRight right = 
+mergeQuantifiers quantifier constructor varLeft left varRight right =
     quantifier fresh $ pullQuantifiers (constructor leftFresh rightFresh)
-    where 
+    where
         fresh = freshVariableForFormulas left right
         leftFresh = substituteFormula left varLeft (Variable fresh)
         rightFresh = substituteFormula right varRight (Variable fresh)
@@ -334,13 +334,14 @@ prenexNormalForm = prenex . nnf . simplify
 
 -- generiše novi funkcijski simbol zadate arnosti, koji se ne pojavljuje u prosleđenoj signaturi, i vraća proširenu signaturu
 freshFunctionSymbol :: Int -> Signature -> (String, Signature)
-freshFunctionSymbol arity signature = 
-    let 
+freshFunctionSymbol arity signature =
+    let
         fresh = head [candidate | num <- [1..]
                     , let candidate = "f" ++ show num
-                    , Map.notMember candidate (functionArities signature)]
+                    , Map.notMember candidate (functionArities signature)
+                    , Map.notMember candidate (relationArities signature)]
         newSignature = signature {
-            functionArities = Map.insert fresh arity (functionArities signature) 
+            functionArities = Map.insert fresh arity (functionArities signature)
         }
     in (fresh, newSignature)
 
@@ -350,7 +351,7 @@ skolemWithUniversals
     -> Set String -- prethodno uvedene univerzalno kvantifikovane promenljive od kojih zavise novi Skolemovi termovi
     -> (Formula, Signature)
 -- A: zapamti promenljivu i idi dalje
-skolemWithUniversals (Forall var f) signature universals = 
+skolemWithUniversals (Forall var f) signature universals =
     let (f', sig') = skolemWithUniversals f signature (Set.insert var universals)
     in (Forall var f', sig')
 -- E: ukloni kvantifikator i zameni var novim termom f(x1, ..., xn)
@@ -393,53 +394,49 @@ toCNF = clauses . cnf
         clauses TRUE = []
         clauses FALSE = [[]]
         clauses f = [literals f] -- nemamo & sto znaci da je u pitanju jedna klauza
-        
+
         -- literals sece po |
         literals (Or f g) = literals f ++ literals g -- skupi literale sa obe strane
         literals f = [f] -- atom ili njegova negacija
-     
+
 main :: IO ()
 main = do
+
     let f1 = Forall "x" (And (Atom "P" [Variable "y"]) TRUE)
     print $ simplify f1
 
-    let f2 = Not (Forall "x" (Imp (Atom "P" [Variable "x"]) (Exists "y" (Atom "Q" [Variable "x", Variable "y"]))))
+    let f2 = Not (Forall "x" (Imp (Atom "P" [Variable "x"])
+             (Exists "y" (Atom "Q" [Variable "x", Variable "y"]))))
     print $ nnf f2
-    
-    print $ pullFromLeft Forall And "x" (Atom "P" [Variable "x"]) (Atom "Q" [Variable "x"])
-    
-    print $ mergeQuantifiers Forall And "x" (Atom "P" [Variable "x"]) "y" (Atom "Q" [Variable "y"])
-    
-    let f3 = And (Forall "x" (Forall "y" (Atom "P" [Variable "x", Variable "y"]))) (Forall "a" (Forall "b" (Atom "Q" [Variable "a", Variable "b"])))
-    print $ pullQuantifiers f3
-    
-    let f4 = And (Forall "x" (Atom "P" [Variable "x"])) (Exists "y" (Atom "Q" [Variable "y"]))
-    print $ prenexNormalForm f4
-    
-    let v = Variable
-    
-    let f5 = Forall "x" (Exists "y" (Forall "z" (Exists "w" (Atom "R" [v "x", v "y", v "z", v "w"]))))
-    
-    let emptySig = Signature Map.empty (Map.fromList [("R", 4)])
-    
-    let (g, sig') = skolem f5 emptySig
-    
-    print f5
-    
-    print g
-    
-    print (functionArities sig')
 
-    let f6 = Exists "x" (Forall "y" (Atom "P" [v "x", v "y"]))
-    
-    print $ fst (skolem f6 emptySig)
-    
-    let x = Variable "x"
-    
-    let fx = Function "f" [x]
-    
-    let f7 = Forall "x" (Or (Atom "P" [x]) (And (Atom "Q" [fx]) (Atom "R" [x, fx])))
-    
-    print $ cnf f7
-    
-    print $ toCNF f7
+    let f3 = Forall "x" (Atom "P" [Variable "x"])
+    let f4 = Atom "Q" [Variable "x"]
+    print $ pullQuantifiers (And f3 f4)
+
+    let f5 = Forall "x" (Forall "y"
+                (Atom "P" [Variable "x", Variable "y"]))
+    let f6 = Forall "a" (Forall "b"
+                (Atom "Q" [Variable "a", Variable "b"]))
+    print $ prenexNormalForm (And f5 f6)
+
+    let f7 = Forall "x" (Exists "y" (Forall "z" (Exists "w"
+            (Atom "R" [Variable "x", Variable "y", Variable "z", Variable "w"]))))
+    let signature = Signature {
+        functionArities = Map.empty,
+        relationArities = Map.fromList [("R", 4)]
+    }
+    print $ fst (skolem f7 signature)
+
+    let f8 = Forall "x" (Exists "y"
+                (Or (Atom "P" [Variable "x"])
+                    (And (Atom "Q" [Variable "y"])
+                         (Atom "R" [Variable "x", Variable "y"]))))
+    let signature8 = Signature {
+        functionArities = Map.empty,
+        relationArities = Map.fromList [("P", 1), ("Q", 1), ("R", 2)]
+    }
+    let (skolemized, extendedSignature) =
+            skolem (prenexNormalForm f8) signature8
+    let cnfFormula = cnf skolemized
+    print cnfFormula
+    print (toCNF cnfFormula)
