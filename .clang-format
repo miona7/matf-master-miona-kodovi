@@ -45,3 +45,5 @@ ReferenceAlignment: Left
 # poravnanja
 AlignConsecutiveAssignments: true
 AlignConsecutiveDeclarations: true
+
+# find . -regex '.*\.\(cpp\|hpp\|c\|h\)' -exec clang-format -i {} +
