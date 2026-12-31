@@ -2,18 +2,18 @@
 #include <vector>
 
 using Clause = std::vector<int>;
-using CNF = std::vector<Clause>;
+using CNF    = std::vector<Clause>;
 
 int p(int i) {
-    return i*3 + 1;
+    return i * 3 + 1;
 }
 
 int q(int i) {
-    return i*3 + 2;
+    return i * 3 + 2;
 }
 
 int r(int i) {
-    return i*3 + 3;
+    return i * 3 + 3;
 }
 
 int c(int i) {
@@ -25,19 +25,19 @@ int main() {
 
     for(int i = 0; i < 5; i++) {
         // p(i+1) = ~q(i)
-        formula.push_back({-p(i+1), -q(i)});
-        formula.push_back({q(i), p(i+1)});
+        formula.push_back({-p(i + 1), -q(i)});
+        formula.push_back({q(i), p(i + 1)});
 
         // q(i+1) = ~(p(i) <=> r(i))
-        formula.push_back({-q(i+1), -p(i), -r(i)});
-        formula.push_back({-q(i+1), r(i), p(i)});
-        formula.push_back({-p(i), r(i), q(i+1)});
-        formula.push_back({p(i), -r(i), q(i+1)});
+        formula.push_back({-q(i + 1), -p(i), -r(i)});
+        formula.push_back({-q(i + 1), r(i), p(i)});
+        formula.push_back({-p(i), r(i), q(i + 1)});
+        formula.push_back({p(i), -r(i), q(i + 1)});
 
         // r(i+1) = q(i) | r(i)
-        formula.push_back({-r(i+1), q(i), r(i)});
-        formula.push_back({-q(i), r(i+1)});
-        formula.push_back({-r(i), r(i+1)});
+        formula.push_back({-r(i + 1), q(i), r(i)});
+        formula.push_back({-q(i), r(i + 1)});
+        formula.push_back({-r(i), r(i + 1)});
     }
 
     // pocetno stanje (p(0), q(0), r(0)) = (0, 1, 0)
@@ -55,7 +55,7 @@ int main() {
 
         target.push_back(c(i));
     }
-    formula.push_back(target); 
+    formula.push_back(target);
     // dostize se tokom prvih 5 taktova
     // a najmanji broj taktova koji je potreban je 3 (u petlji menjati vrednost za i)
 
@@ -65,5 +65,5 @@ int main() {
             std::cout << v << " ";
         }
         std::cout << 0 << std::endl;
-    } 
+    }
 }

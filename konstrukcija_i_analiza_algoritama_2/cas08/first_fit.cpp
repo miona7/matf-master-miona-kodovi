@@ -41,16 +41,20 @@ vector<int> prvi_odgovarajuci(vector<int> a, int kapacitet) {
 
 int main() {
     int n, kapacitet;
-    if (!(cin >> n >> kapacitet) || n < 0 || n > 200 || kapacitet < 1 || kapacitet > 1000000000) return neispravan_ulaz();
+    if(!(cin >> n >> kapacitet) || n < 0 || n > 200 || kapacitet < 1 || kapacitet > 1000000000)
+        return neispravan_ulaz();
     vector<int> a(n);
-    for (int i = 0; i < n; i++) {
-        if (!(cin >> a[i]) || a[i] < 1 || a[i] > kapacitet) return neispravan_ulaz();
+    for(int i = 0; i < n; i++) {
+        if(!(cin >> a[i]) || a[i] < 1 || a[i] > kapacitet)
+            return neispravan_ulaz();
     }
-    if (!kraj_ulaza()) return neispravan_ulaz();
+    if(!kraj_ulaza())
+        return neispravan_ulaz();
     vector<int> kutije = prvi_odgovarajuci(a, kapacitet);
     cout << kutije.size() << '\n';
-    for (int i = 0; i < (int)kutije.size(); i++) {
-        if (i) cout << ' ';
+    for(int i = 0; i < (int)kutije.size(); i++) {
+        if(i)
+            cout << ' ';
         cout << kutije[i];
     }
     cout << '\n';

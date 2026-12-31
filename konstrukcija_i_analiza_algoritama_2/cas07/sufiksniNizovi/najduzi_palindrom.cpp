@@ -27,13 +27,13 @@ bool poredi_sufikse(const SufiksZaSortiranje& a, const SufiksZaSortiranje& b) {
 }
 
 std::vector<int> sufiksni_niz(const std::string& s) {
-    int n = s.size();
+    int              n = s.size();
     std::vector<int> sa(n);
     std::vector<int> rang(n);
 
     // Pre prve runde svaki blok ima jedan znak.
     for(int i = 0; i < n; i++) {
-        sa[i] = i;
+        sa[i]   = i;
         rang[i] = (unsigned char)s[i];
     }
     if(n == 0) {
@@ -43,8 +43,8 @@ std::vector<int> sufiksni_niz(const std::string& s) {
     for(int k = 1; k < n; k = k * 2) {
         std::vector<SufiksZaSortiranje> sufiksi(n);
         for(int i = 0; i < n; i++) {
-            sufiksi[i].pocetak = i;
-            sufiksi[i].prvi_rang = rang[i];
+            sufiksi[i].pocetak    = i;
+            sufiksi[i].prvi_rang  = rang[i];
             sufiksi[i].drugi_rang = -1;
             if(i + k < n) {
                 sufiksi[i].drugi_rang = rang[i + k];
@@ -59,11 +59,11 @@ std::vector<int> sufiksni_niz(const std::string& s) {
 
         // Jednaki parovi dobijaju isti rang. Stare rangove još ne menjamo.
         std::vector<int> novi_rang(n);
-        int trenutni_rang = 0;
-        novi_rang[sa[0]] = 0;
+        int              trenutni_rang = 0;
+        novi_rang[sa[0]]               = 0;
         for(int r = 1; r < n; r++) {
             if(sufiksi[r].prvi_rang != sufiksi[r - 1].prvi_rang ||
-                sufiksi[r].drugi_rang != sufiksi[r - 1].drugi_rang) {
+               sufiksi[r].drugi_rang != sufiksi[r - 1].drugi_rang) {
                 trenutni_rang++;
             }
             novi_rang[sa[r]] = trenutni_rang;
@@ -79,7 +79,7 @@ std::vector<int> sufiksni_niz(const std::string& s) {
 }
 
 std::vector<int> lcp_niz(const std::string& s, const std::vector<int>& sa) {
-    int n = s.size();
+    int              n = s.size();
     std::vector<int> rang(n);
     std::vector<int> lcp(n, 0);
 
@@ -116,15 +116,15 @@ std::vector<int> lcp_niz(const std::string& s, const std::vector<int>& sa) {
 // prefiksa sufiksa koji počinju na pozicijama i i j u združenoj niski.
 // Tabela minimuma se gradi za O(m log m), a svaki upit traje O(1).
 class UpitiLCP {
-    int n;
-    std::vector<int> rang;
-    std::vector<int> logaritam;
-    std::vector<int> stepen_dvojke;
+    int                           n;
+    std::vector<int>              rang;
+    std::vector<int>              logaritam;
+    std::vector<int>              stepen_dvojke;
     std::vector<std::vector<int>> minimum;
 
 public:
     UpitiLCP(const std::string& t) {
-        n = t.size();
+        n                   = t.size();
         std::vector<int> sa = sufiksni_niz(t);
         rang.resize(n);
         for(int r = 0; r < n; r++) {
@@ -140,14 +140,14 @@ public:
         minimum.push_back(lcp_niz(t, sa));
         stepen_dvojke.push_back(1);
         int duzina_bloka = 2;
-        int nivo = 1;
+        int nivo         = 1;
         while(duzina_bloka <= n) {
             std::vector<int> red(n - duzina_bloka + 1);
-            int polovina = duzina_bloka / 2;
+            int              polovina = duzina_bloka / 2;
             for(int r = 0; r + duzina_bloka <= n; r++) {
-                int levi = minimum[nivo - 1][r];
+                int levi  = minimum[nivo - 1][r];
                 int desni = minimum[nivo - 1][r + polovina];
-                red[r] = std::min(levi, desni);
+                red[r]    = std::min(levi, desni);
             }
             minimum.push_back(red);
             stepen_dvojke.push_back(duzina_bloka);
@@ -160,7 +160,7 @@ public:
         if(i == j) {
             return n - i;
         }
-        int levi = rang[i];
+        int levi  = rang[i];
         int desni = rang[j];
         if(levi > desni) {
             std::swap(levi, desni);
@@ -168,9 +168,9 @@ public:
 
         // Tražimo minimum u LCP[levi+1], ..., LCP[desni].
         // Dva bloka jednake dužine zajedno pokrivaju ceo ovaj interval.
-        int nivo = logaritam[desni - levi];
-        int blok = stepen_dvojke[nivo];
-        int prvi_minimum = minimum[nivo][levi + 1];
+        int nivo          = logaritam[desni - levi];
+        int blok          = stepen_dvojke[nivo];
+        int prvi_minimum  = minimum[nivo][levi + 1];
         int drugi_minimum = minimum[nivo][desni - blok + 1];
         return std::min(prvi_minimum, drugi_minimum);
     }
@@ -195,9 +195,9 @@ std::string najduzi_palindrom(const std::string& a) {
 
     // TODO 2. Napravi UpitiLCP indeks. Druga kopija počinje na base=n+1.
     UpitiLCP indeks(t);
-    int base = a.size() + 1;
-    int best_start = 0;
-    int best_len = 0;
+    int      base       = a.size() + 1;
+    int      best_start = 0;
+    int      best_len   = 0;
 
     // TODO 3. Dvema petljama prođi kroz sve parove 0 <= i,j < n.
     //         Izračunaj L=n-i-j. Ako je L <= 0, preskoči taj par.
@@ -213,7 +213,7 @@ std::string najduzi_palindrom(const std::string& a) {
 
             int h = indeks.lcp(i, base + j);
             if(L <= h && L > best_len) {
-                best_len = L;
+                best_len   = L;
                 best_start = i;
             }
         }

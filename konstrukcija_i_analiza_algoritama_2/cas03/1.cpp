@@ -5,7 +5,7 @@
 #include <stdexcept>
 
 class BlumovFilter {
-    std::size_t m, k;
+    std::size_t       m, k;
     std::vector<bool> bitovi;
 
     // Tri zasebne nastavne hes funkcije, racunate direktno iz x.
@@ -18,9 +18,9 @@ class BlumovFilter {
     }
 
 public:
-    BlumovFilter(std::size_t brojBitova, std::size_t brojFunkcija) 
+    BlumovFilter(std::size_t brojBitova, std::size_t brojFunkcija)
         : m(brojBitova), k(brojFunkcija) {
-        
+
         if(m < 1 || m > 128 || k < 1 || k > 3) {
             throw std::invalid_argument("Neispravni parametri.");
         }
@@ -51,7 +51,7 @@ public:
             if(!bitovi[hes(x, i)]) {
                 return false;
             }
-        }   
+        }
 
         return true;
     }
@@ -62,10 +62,10 @@ public:
             throw std::logic_error("Niz bitova nema m elemenata.");
         }
 
-        for(bool bit : bitovi) {
+        for(bool bit: bitovi) {
             std::cout << (bit ? '1' : '0');
         }
-        
+
         std::cout << '\n';
     }
 };

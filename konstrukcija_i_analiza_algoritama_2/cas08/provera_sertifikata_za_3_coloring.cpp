@@ -17,14 +17,15 @@ bool kraj_ulaza() {
 }
 
 struct Graf {
-    int broj_cvorova;
+    int                    broj_cvorova;
     vector<pair<int, int>> grane;
 };
 
 // 0=T, 1=F, 2=A. Pozitivan i negativan literal imaju susedne indekse.
 int cvor_literala(int literal) {
     int i = abs(literal);
-    if (literal > 0) return 3 + 2 * (i - 1);
+    if(literal > 0)
+        return 3 + 2 * (i - 1);
     return 3 + 2 * (i - 1) + 1;
 }
 void dodaj_granu(Graf& g, int u, int v) {
@@ -33,18 +34,24 @@ void dodaj_granu(Graf& g, int u, int v) {
 
 bool ucitaj_graf(Graf& g) {
     int m;
-    if (!(cin >> g.broj_cvorova >> m) || g.broj_cvorova < 0 || g.broj_cvorova > 300 || m < 0 || m > 2000) return false;
+    if(!(cin >> g.broj_cvorova >> m) || g.broj_cvorova < 0 || g.broj_cvorova > 300 || m < 0 ||
+       m > 2000)
+        return false;
     g.grane.clear();
-    for (int i = 0; i < m; i++) {
+    for(int i = 0; i < m; i++) {
         int u, v;
-        if (!(cin >> u >> v) || u < 0 || v < 0 || u >= g.broj_cvorova || v >= g.broj_cvorova || u == v) return false;
+        if(!(cin >> u >> v) || u < 0 || v < 0 || u >= g.broj_cvorova || v >= g.broj_cvorova ||
+           u == v)
+            return false;
         dodaj_granu(g, u, v);
     }
     return true;
 }
 bool ucitaj_boje(int n, vector<int>& boja) {
     boja.resize(n);
-    for (int i = 0; i < n; i++) if (!(cin >> boja[i])) return false;
+    for(int i = 0; i < n; i++)
+        if(!(cin >> boja[i]))
+            return false;
     return true;
 }
 
@@ -64,7 +71,7 @@ bool proveri_bojenje(const Graf& g, const vector<int>& boja) {
 
     // TODO 3. Za svaku granu g.grane[i] uzmi .first i .second.
     //         Ako su boje krajeva jednake, vrati false.
-    for(const auto& grana : g.grane) {
+    for(const auto& grana: g.grane) {
         int u = grana.first;
         int v = grana.second;
 
@@ -79,8 +86,9 @@ bool proveri_bojenje(const Graf& g, const vector<int>& boja) {
 }
 
 int main() {
-    Graf g;
+    Graf        g;
     vector<int> boja;
-    if (!ucitaj_graf(g) || !ucitaj_boje(g.broj_cvorova, boja) || !kraj_ulaza()) return neispravan_ulaz();
+    if(!ucitaj_graf(g) || !ucitaj_boje(g.broj_cvorova, boja) || !kraj_ulaza())
+        return neispravan_ulaz();
     cout << (proveri_bojenje(g, boja) ? "DA" : "NE") << '\n';
 }

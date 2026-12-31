@@ -52,7 +52,7 @@ bool ucitaj_skup(std::vector<int>& skup) {
 }
 
 bool proveri_kliku(const std::vector<std::vector<int>>& g, const std::vector<int>& skup, int k) {
-    int n = (int)g.size();
+    int              n = (int)g.size();
     std::vector<int> izabran(n, 0);
 
     // TODO 1. Proveri odgovarajuću granicu veličine skupa prema k.
@@ -84,11 +84,12 @@ bool proveri_kliku(const std::vector<std::vector<int>>& g, const std::vector<int
 
 int main() {
     std::vector<std::vector<int>> g;
-    int k;
-    std::vector<int> skup;
-    if(!ucitaj_graf(g) || !(std::cin >> k) || k < 0 || k > 100 || !ucitaj_skup(skup) || !kraj_ulaza()) {
+    int                           k;
+    std::vector<int>              skup;
+    if(!ucitaj_graf(g) || !(std::cin >> k) || k < 0 || k > 100 || !ucitaj_skup(skup) ||
+       !kraj_ulaza()) {
         return neispravan_ulaz();
     }
-    
+
     std::cout << (proveri_kliku(g, skup, k) ? "DA" : "NE") << '\n';
 }

@@ -25,13 +25,13 @@ bool poredi_sufikse(const SufiksZaSortiranje& a, const SufiksZaSortiranje& b) {
 }
 
 std::vector<int> sufiksni_niz(const std::string& s) {
-    int n = s.size();
+    int              n = s.size();
     std::vector<int> sa(n);
     std::vector<int> rang(n);
 
     // Pre prve runde svaki blok ima jedan znak.
     for(int i = 0; i < n; i++) {
-        sa[i] = i;
+        sa[i]   = i;
         rang[i] = (unsigned char)s[i];
     }
 
@@ -42,8 +42,8 @@ std::vector<int> sufiksni_niz(const std::string& s) {
     for(int k = 1; k < n; k = k * 2) {
         std::vector<SufiksZaSortiranje> sufiksi(n);
         for(int i = 0; i < n; i++) {
-            sufiksi[i].pocetak = i;
-            sufiksi[i].prvi_rang = rang[i];
+            sufiksi[i].pocetak    = i;
+            sufiksi[i].prvi_rang  = rang[i];
             sufiksi[i].drugi_rang = -1;
             if(i + k < n) {
                 sufiksi[i].drugi_rang = rang[i + k];
@@ -58,11 +58,11 @@ std::vector<int> sufiksni_niz(const std::string& s) {
 
         // Jednaki parovi dobijaju isti rang. Stare rangove još ne menjamo.
         std::vector<int> novi_rang(n);
-        int trenutni_rang = 0;
-        novi_rang[sa[0]] = 0;
+        int              trenutni_rang = 0;
+        novi_rang[sa[0]]               = 0;
         for(int r = 1; r < n; r++) {
             if(sufiksi[r].prvi_rang != sufiksi[r - 1].prvi_rang ||
-                sufiksi[r].drugi_rang != sufiksi[r - 1].drugi_rang) {
+               sufiksi[r].drugi_rang != sufiksi[r - 1].drugi_rang) {
                 trenutni_rang++;
             }
             novi_rang[sa[r]] = trenutni_rang;
@@ -78,7 +78,7 @@ std::vector<int> sufiksni_niz(const std::string& s) {
 }
 
 std::vector<int> lcp_niz(const std::string& s, const std::vector<int>& sa) {
-    int n = s.size();
+    int              n = s.size();
     std::vector<int> rang(n);
     std::vector<int> lcp(n, 0);
 
@@ -111,7 +111,8 @@ std::vector<int> lcp_niz(const std::string& s, const std::vector<int>& sa) {
     return lcp;
 }
 
-std::vector<int> nadji_pojave(const std::string& s, const std::string& p, const std::vector<int>& sa) {
+std::vector<int> nadji_pojave(const std::string& s, const std::string& p,
+                              const std::vector<int>& sa) {
     // Cilj: pronađi ceo interval rangova koji imaju prefiks p. Indeksi kreću od nule.
     std::vector<int> pocetci;
     // TODO 1. Za prazan uzorak vrati prazan spisak, po dogovoru za ovaj zadatak.
@@ -155,7 +156,6 @@ std::vector<int> nadji_pojave(const std::string& s, const std::string& p, const 
 
     int last_occ = lo;
 
-
     // TODO 4. Sakupi sa[r] za rangove unutar intervala. Sortiraj početke pre vraćanja.
     for(int i = first_occ; i < last_occ; i++) {
         pocetci.push_back(sa[i]);
@@ -171,7 +171,7 @@ int main() {
     std::string s, p;
     std::getline(std::cin, s);
     std::getline(std::cin, p);
-    std::vector<int> sa = sufiksni_niz(s);
+    std::vector<int> sa      = sufiksni_niz(s);
     std::vector<int> odgovor = nadji_pojave(s, p, sa);
     if(odgovor.empty()) {
         std::cout << -1;

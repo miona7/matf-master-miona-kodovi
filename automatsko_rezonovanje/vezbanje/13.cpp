@@ -1,15 +1,16 @@
 // Raspoređivanje ispita po terminima
-// Potrebno je rasporediti 6 ispita {I1, I2, I3, I4, I5, I6} u k ispitnih termina {1, 2, ..., k} 
+// Potrebno je rasporediti 6 ispita {I1, I2, I3, I4, I5, I6} u k ispitnih termina {1, 2, ..., k}
 // tako da važe sledeći uslovi:
 // 1. Svaki ispit se održava u tačno jednom terminu.
 // 2. Neki studenti polažu više ispita, pa sledeći parovi ispita ne smeju biti u istom terminu:
 // - {I1, I2}, {I1, I3}, {I2, I4}, {I3, I4}, {I3, I5}, {I4, I6}, {I5, I6}
-// 3. Ispit I1 mora da se održi pre ispita I6 (tj. ako je I1 u terminu t1, a I6 u terminu t6, važi t1 < t6). 
+// 3. Ispit I1 mora da se održi pre ispita I6 (tj. ako je I1 u terminu t1, a I6 u terminu t6, važi
+// t1 < t6).
 // 4. U jednom terminu mogu da se održe najviše dva ispita istovremeno (zbog broja dostupnih sala).
-// a) Formulisati SAT kodiranje problema za dato k. Napisati program koji za zadato k generiše DIMACS formulu 
-// i pomoću MiniSAT-a pronaći raspored za k = 3 i k = 4.
-// b) Uzastopnim pozivima SAT rešavača odrediti najmanji broj termina k za koji ovakav raspored postoji.
-// najmanje k za koje raspored postoji je 3
+// a) Formulisati SAT kodiranje problema za dato k. Napisati program koji za zadato k generiše
+// DIMACS formulu i pomoću MiniSAT-a pronaći raspored za k = 3 i k = 4. b) Uzastopnim pozivima SAT
+// rešavača odrediti najmanji broj termina k za koji ovakav raspored postoji. najmanje k za koje
+// raspored postoji je 3
 
 #include <iostream>
 #include <vector>
@@ -17,9 +18,11 @@
 #define BROJ_ISPITA (6)
 
 using Clause = std::vector<int>;
-using CNF = std::vector<Clause>;
+using CNF    = std::vector<Clause>;
 
-int p(int i, int j, int k) { return (i-1)*k + j; }
+int p(int i, int j, int k) {
+    return (i - 1) * k + j;
+}
 
 int main() {
     int k;
@@ -45,7 +48,8 @@ int main() {
         }
     }
 
-    // parovi {I1, I2}, {I1, I3}, {I2, I4}, {I3, I4}, {I3, I5}, {I4, I6}, {I5, I6} ne smeju biti u istom terminu
+    // parovi {I1, I2}, {I1, I3}, {I2, I4}, {I3, I4}, {I3, I5}, {I4, I6}, {I5, I6} ne smeju biti u
+    // istom terminu
     for(int j = 1; j <= k; j++) {
         formula.push_back({-p(1, j, k), -p(2, j, k)});
         formula.push_back({-p(1, j, k), -p(3, j, k)});
@@ -78,9 +82,9 @@ int main() {
         }
     }
 
-    std::cout << "p cnf " << BROJ_ISPITA*k << " " << formula.size() << std::endl;
-    for(const auto& c : formula) {
-        for(const auto& v : c) {
+    std::cout << "p cnf " << BROJ_ISPITA * k << " " << formula.size() << std::endl;
+    for(const auto& c: formula) {
+        for(const auto& v: c) {
             std::cout << v << " ";
         }
         std::cout << 0 << std::endl;

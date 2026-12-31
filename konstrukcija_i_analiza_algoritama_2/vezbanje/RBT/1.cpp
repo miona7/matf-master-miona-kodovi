@@ -1,16 +1,16 @@
 /* Brojanje crvenih čvorova na putu sa najviše crnih čvorova
 
-Napisati algoritam int maxCrvenihNaNajdubljemCrnomPutu(Cvor* koren) koji za dato crveno-crno stablo pronalazi put 
-od korena do nekog NIL lista (nullptr) koji ima maksimalnu crnu visinu (tj. najviše crnih čvorova na putu), a kao 
-rezultat vraća broj crvenih čvorova na tom specifičnom putu.
+Napisati algoritam int maxCrvenihNaNajdubljemCrnomPutu(Cvor* koren) koji za dato crveno-crno stablo
+pronalazi put od korena do nekog NIL lista (nullptr) koji ima maksimalnu crnu visinu (tj. najviše
+crnih čvorova na putu), a kao rezultat vraća broj crvenih čvorova na tom specifičnom putu.
 
-Ako postoji više takvih puteva sa maksimalnim brojem crnih čvorova (što je kod ispravnih RBT-a uvek slučaj za crnu visinu,
-ali ovde stablo ne mora nužno biti potpuno ispravno), vrati maksimalan broj crvenih čvorova koji se može naći na nekom 
-od najdubljih crnih puteva.
+Ako postoji više takvih puteva sa maksimalnim brojem crnih čvorova (što je kod ispravnih RBT-a uvek
+slučaj za crnu visinu, ali ovde stablo ne mora nužno biti potpuno ispravno), vrati maksimalan broj
+crvenih čvorova koji se može naći na nekom od najdubljih crnih puteva.
 
 Za prazno stablo (nullptr) vratiti 0.
 
-Ograničenja: Vremenska složenost O(n), dodatna memorija O(h) za rekurziju. 
+Ograničenja: Vremenska složenost O(n), dodatna memorija O(h) za rekurziju.
 Zabranjeno je menjanje strukture čvorova i pokazivača. */
 
 #include <iostream>
@@ -19,31 +19,31 @@ Zabranjeno je menjanje strukture čvorova i pokazivača. */
 #include <cassert>
 
 struct Cvor {
-    int kljuc;
+    int   kljuc;
     Cvor* levo;
     Cvor* desno;
     enum { Crven, Crn } boja;
 };
 
-bool crn(Cvor* cvor) { 
-    return cvor == nullptr || cvor->boja == Cvor::Crn; 
+bool crn(Cvor* cvor) {
+    return cvor == nullptr || cvor->boja == Cvor::Crn;
 }
 
-bool crven(Cvor* cvor) { 
-    return !crn(cvor); 
+bool crven(Cvor* cvor) {
+    return !crn(cvor);
 }
 
 Cvor* rotacijaLL(Cvor* A) {
-    Cvor* B = A->levo;
-    A->levo = B->desno;
+    Cvor* B  = A->levo;
+    A->levo  = B->desno;
     B->desno = A;
     return B;
 }
 
 Cvor* rotacijaRR(Cvor* A) {
-    Cvor* B = A->desno;
+    Cvor* B  = A->desno;
     A->desno = B->levo;
-    B->levo = A;
+    B->levo  = A;
     return B;
 }
 
@@ -65,7 +65,7 @@ bool pronadji(Cvor* tree, int x) {
 // Vraca novi koren podstabla.
 Cvor* popraviLevo(Cvor* deda) {
     // Uvodimo promenljive zbog citljivosti.
-    auto otac = deda->levo;
+    auto otac  = deda->levo;
     auto stric = deda->desno;
 
     // 1. Slucaj - otac i stric su crveni.
@@ -83,7 +83,7 @@ Cvor* popraviLevo(Cvor* deda) {
         if(crven(otac->levo)) {
             otac->boja = Cvor::Crn;
             deda->boja = Cvor::Crven;
-            deda = rotacijaLL(deda);
+            deda       = rotacijaLL(deda);
         }
     }
     return deda;
@@ -91,7 +91,7 @@ Cvor* popraviLevo(Cvor* deda) {
 
 // Popravlja invarijantu nakon umetanja kada je otac desno dete dede.
 Cvor* popraviDesno(Cvor* deda) {
-    auto otac = deda->desno;
+    auto otac  = deda->desno;
     auto stric = deda->levo;
     if(crven(otac) && crven(stric)) {
         if(crven(otac->levo) || crven(otac->desno)) {
@@ -105,7 +105,7 @@ Cvor* popraviDesno(Cvor* deda) {
         if(crven(otac->desno)) {
             otac->boja = Cvor::Crn;
             deda->boja = Cvor::Crven;
-            deda = rotacijaRR(deda);
+            deda       = rotacijaRR(deda);
         }
     }
     return deda;
@@ -114,8 +114,7 @@ Cvor* popraviDesno(Cvor* deda) {
 // Umece novi cvor sa kljucem x i vraca novi koren podstabla.
 Cvor* _umetni(Cvor* koren, int x) {
     if(koren == nullptr) {
-        return new Cvor{
-            .kljuc = x, .levo = nullptr, .desno = nullptr, .boja = Cvor::Crven};
+        return new Cvor{.kljuc = x, .levo = nullptr, .desno = nullptr, .boja = Cvor::Crven};
     }
     if(x < koren->kljuc) {
         koren->levo = _umetni(koren->levo, x);
@@ -129,7 +128,7 @@ Cvor* _umetni(Cvor* koren, int x) {
 
 // Nakon dodavanja koren uvek ostaje crn.
 Cvor* umetni(Cvor* koren, int x) {
-    koren = _umetni(koren, x);
+    koren       = _umetni(koren, x);
     koren->boja = Cvor::Crn;
     return koren;
 }
@@ -193,7 +192,7 @@ int maxCrvenihNaNajdubljemCrnomPutu(Cvor* koren) {
     maxBrojCrnihCvorova(koren, maxCrvenih);
     return maxCrvenih;
 }
- 
+
 int main() {
     // 1. Prazno stablo -> 0 crvenih čvorova
     assert(maxCrvenihNaNajdubljemCrnomPutu(nullptr) == 0);
@@ -209,7 +208,7 @@ int main() {
     //       /
     //     10 (Crven)
     Cvor* l1 = new Cvor{.kljuc = 10, .levo = nullptr, .desno = nullptr, .boja = Cvor::Crven};
-    Cvor* t2 = new Cvor{.kljuc = 20, .levo = l1,      .desno = nullptr, .boja = Cvor::Crn};
+    Cvor* t2 = new Cvor{.kljuc = 20, .levo = l1, .desno = nullptr, .boja = Cvor::Crn};
     // Putanja do levog NIL lista ima 1 crni (20) i 1 crveni (10) čvor. Ukupno 1 crveni.
     assert(maxCrvenihNaNajdubljemCrnomPutu(t2) == 1);
     oslobodi(t2);
@@ -226,10 +225,10 @@ int main() {
     // - Put 2: 30(Crn) -> 40(Crv) -> 50(Crn)  [Crna visina = 2, broj crvenih = 1]
     // (Svi validni putevi imaju istu crnu visinu i isti broj crvenih čvorova)
     Cvor* n10 = new Cvor{.kljuc = 10, .levo = nullptr, .desno = nullptr, .boja = Cvor::Crn};
-    Cvor* n20 = new Cvor{.kljuc = 20, .levo = n10,     .desno = nullptr, .boja = Cvor::Crven};
+    Cvor* n20 = new Cvor{.kljuc = 20, .levo = n10, .desno = nullptr, .boja = Cvor::Crven};
     Cvor* n50 = new Cvor{.kljuc = 50, .levo = nullptr, .desno = nullptr, .boja = Cvor::Crn};
-    Cvor* n40 = new Cvor{.kljuc = 40, .levo = nullptr, .desno = n50,     .boja = Cvor::Crven};
-    Cvor* t3  = new Cvor{.kljuc = 30, .levo = n20,     .desno = n40,     .boja = Cvor::Crn};
+    Cvor* n40 = new Cvor{.kljuc = 40, .levo = nullptr, .desno = n50, .boja = Cvor::Crven};
+    Cvor* t3  = new Cvor{.kljuc = 30, .levo = n20, .desno = n40, .boja = Cvor::Crn};
 
     assert(maxCrvenihNaNajdubljemCrnomPutu(t3) == 1);
     oslobodi(t3);

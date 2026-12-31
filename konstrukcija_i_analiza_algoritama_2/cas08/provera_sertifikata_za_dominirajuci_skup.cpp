@@ -51,8 +51,9 @@ bool ucitaj_skup(std::vector<int>& skup) {
     return true;
 }
 
-bool proveri_dominirajuci(const std::vector<std::vector<int>>& g, const std::vector<int>& skup, int k) {
-    int n = (int)g.size();
+bool proveri_dominirajuci(const std::vector<std::vector<int>>& g, const std::vector<int>& skup,
+                          int k) {
+    int              n = (int)g.size();
     std::vector<int> izabran(n, 0);
     // TODO 1. Proveri odgovarajuću granicu veličine skupa prema k.
     if(skup.size() < k) {
@@ -69,7 +70,6 @@ bool proveri_dominirajuci(const std::vector<std::vector<int>>& g, const std::vec
 
         izabran[skup[i]] = 1;
     }
-
 
     // TODO 3. Svaki čvor mora biti izabran ili imati izabranog suseda.
     for(int u = 0; u < n; u++) {
@@ -91,10 +91,11 @@ bool proveri_dominirajuci(const std::vector<std::vector<int>>& g, const std::vec
 
 int main() {
     std::vector<std::vector<int>> g;
-    int k;
-    std::vector<int> skup;
+    int                           k;
+    std::vector<int>              skup;
 
-    if(!ucitaj_graf(g) || !(std::cin >> k) || k < 0 || k > 100 || !ucitaj_skup(skup) || !kraj_ulaza()) {
+    if(!ucitaj_graf(g) || !(std::cin >> k) || k < 0 || k > 100 || !ucitaj_skup(skup) ||
+       !kraj_ulaza()) {
         return neispravan_ulaz();
     }
 

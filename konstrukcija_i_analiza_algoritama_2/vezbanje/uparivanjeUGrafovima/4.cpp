@@ -1,12 +1,13 @@
-/* Minimalno čvorno pokrivačko mnoštvo na stablu — ispitivanje da li je zadati skup pokrivač i konstrukcija minimalnog
+/* Minimalno čvorno pokrivačko mnoštvo na stablu — ispitivanje da li je zadati skup pokrivač i
+konstrukcija minimalnog
 
-Ideja zadatka: slično 4. zadatku sa 4. časa - radiš na stablu sa korenom 0 i obilaskom od dece ka 
+Ideja zadatka: slično 4. zadatku sa 4. časa - radiš na stablu sa korenom 0 i obilaskom od dece ka
 roditeljima (rbegin() do rend()).
-Ovde imaš dva koraka:jePokrivac — proverava u O(n + m) da li svaki čvor v != 0 ima bar jedan 
+Ovde imaš dva koraka:jePokrivac — proverava u O(n + m) da li svaki čvor v != 0 ima bar jedan
 kraj grane (v, roditelj[v]) u skupu pokrivac.
 
-minimalniPokrivacStabla — bira čvor u pokrivač (slično 4. zadatku, ali ovde možeš da vežbaš i 
-izbor samog čvora v kada ni v ni roditelj[v] nisu pokriveni, što takođe daje pokrivač minimalne 
+minimalniPokrivacStabla — bira čvor u pokrivač (slično 4. zadatku, ali ovde možeš da vežbaš i
+izbor samog čvora v kada ni v ni roditelj[v] nisu pokriveni, što takođe daje pokrivač minimalne
 kardinalnosti na stablu). */
 
 #include <iostream>
@@ -16,21 +17,22 @@ kardinalnosti na stablu). */
 using Cvor = int;
 using Graf = std::vector<std::vector<Cvor>>;
 
-void odrediRoditeljeIRedosled(const Graf& graf, std::vector<Cvor>& roditelj, std::vector<Cvor>& redosled) {
+void odrediRoditeljeIRedosled(const Graf& graf, std::vector<Cvor>& roditelj,
+                              std::vector<Cvor>& redosled) {
     roditelj.assign(graf.size(), -2);
     redosled.clear();
     redosled.reserve(graf.size());
-    
+
     if(graf.empty()) {
         return;
     }
 
     roditelj[0] = -1;
     redosled.push_back(0);
-    
+
     for(std::size_t i = 0; i < redosled.size(); i++) {
         Cvor v = redosled[i];
-        for(Cvor u : graf[v]) {
+        for(Cvor u: graf[v]) {
             if(roditelj[u] == -2) {
                 roditelj[u] = v;
                 redosled.push_back(u);
@@ -40,7 +42,8 @@ void odrediRoditeljeIRedosled(const Graf& graf, std::vector<Cvor>& roditelj, std
 }
 
 // vraca true ako `jeUCvoru[x]` definise validan cvorni pokrivac celog stabla
-bool jePokrivac(const Graf& graf, const std::vector<Cvor>& roditelj, const std::vector<bool>& jeUPokrivacu) {
+bool jePokrivac(const Graf& graf, const std::vector<Cvor>& roditelj,
+                const std::vector<bool>& jeUPokrivacu) {
     // TODO: Za svaki cvor v od 0 do graf.size() - 1:
     // ako roditelj[v] != -1, proveri da li vazi jeUPokrivacu[v] || jeUPokrivacu[roditelj[v]].
     // Ako za neku granu ne vazi, vrati false.
@@ -89,7 +92,7 @@ std::vector<Cvor> minimalniPokrivacStabla(const Graf& graf) {
 int main() {
     // Test 1: stablo sa jednim cvorom
     {
-        Graf g(1);
+        Graf              g(1);
         std::vector<Cvor> roditelj, redosled;
         odrediRoditeljeIRedosled(g, roditelj, redosled);
 
@@ -103,22 +106,26 @@ int main() {
     // Test 2: lanac 0 - 1 - 2 - 3 (validan i nevalidan pokrivac)
     {
         Graf g(4);
-        g[0].push_back(1); g[1].push_back(0);
-        g[1].push_back(2); g[2].push_back(1);
-        g[2].push_back(3); g[3].push_back(2);
+        g[0].push_back(1);
+        g[1].push_back(0);
+        g[1].push_back(2);
+        g[2].push_back(1);
+        g[2].push_back(3);
+        g[3].push_back(2);
 
         std::vector<Cvor> roditelj, redosled;
         odrediRoditeljeIRedosled(g, roditelj, redosled);
 
         std::vector<bool> dobar = {false, true, false, true};
-        std::vector<bool> los = {true, false, false, true};
+        std::vector<bool> los   = {true, false, false, true};
 
         assert(jePokrivac(g, roditelj, dobar) == true);
         assert(jePokrivac(g, roditelj, los) == false);
 
-        auto pok = minimalniPokrivacStabla(g);
+        auto              pok = minimalniPokrivacStabla(g);
         std::vector<bool> uPok(4, false);
-        for (Cvor x : pok) uPok[x] = true;
+        for(Cvor x: pok)
+            uPok[x] = true;
         assert(jePokrivac(g, roditelj, uPok) == true);
         assert(pok.size() == 2);
     }
@@ -126,7 +133,7 @@ int main() {
     // Test 3: zvezda sa centrom 0
     {
         Graf g(5);
-        for (Cvor v = 1; v < 5; ++v) {
+        for(Cvor v = 1; v < 5; ++v) {
             g[0].push_back(v);
             g[v].push_back(0);
         }
@@ -134,9 +141,10 @@ int main() {
         std::vector<Cvor> roditelj, redosled;
         odrediRoditeljeIRedosled(g, roditelj, redosled);
 
-        auto pok = minimalniPokrivacStabla(g);
+        auto              pok = minimalniPokrivacStabla(g);
         std::vector<bool> uPok(5, false);
-        for (Cvor x : pok) uPok[x] = true;
+        for(Cvor x: pok)
+            uPok[x] = true;
         assert(jePokrivac(g, roditelj, uPok) == true);
         assert(pok.size() == 1);
     }
@@ -157,9 +165,10 @@ int main() {
         std::vector<Cvor> roditelj, redosled;
         odrediRoditeljeIRedosled(g, roditelj, redosled);
 
-        auto pok = minimalniPokrivacStabla(g);
+        auto              pok = minimalniPokrivacStabla(g);
         std::vector<bool> uPok(6, false);
-        for (Cvor x : pok) uPok[x] = true;
+        for(Cvor x: pok)
+            uPok[x] = true;
         assert(jePokrivac(g, roditelj, uPok) == true);
         assert(pok.size() == 2);
     }

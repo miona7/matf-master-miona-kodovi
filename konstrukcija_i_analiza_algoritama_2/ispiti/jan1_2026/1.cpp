@@ -15,9 +15,9 @@
 */
 
 struct Edge {
-    int to;   // ID čvora do kog ova ivica vodi
-    int l;    // početak podstringa u s (uključivo)
-    int r;    // kraj podstringa u s (isključivo)
+    int to; // ID čvora do kog ova ivica vodi
+    int l;  // početak podstringa u s (uključivo)
+    int r;  // kraj podstringa u s (isključivo)
 };
 
 /*
@@ -33,9 +33,9 @@ struct Edge {
 */
 
 struct Node {
-    int id;                              // identifikator čvora
-    std::map<char, Edge> next;           // grane iz ovog čvora
-    int suffix_index = -1;               // >= 0 samo za listove
+    int                  id;                // identifikator čvora
+    std::map<char, Edge> next;              // grane iz ovog čvora
+    int                  suffix_index = -1; // >= 0 samo za listove
 };
 
 /*
@@ -44,9 +44,9 @@ struct Node {
 */
 struct SuffixTree {
 
-    std::string s;        // originalna niska + '$'
-    int orig_len = 0;     // dužina originalne niske bez '$'
-    std::vector<Node> nodes;  // svi čvorovi stabla
+    std::string       s;            // originalna niska + '$'
+    int               orig_len = 0; // dužina originalne niske bez '$'
+    std::vector<Node> nodes;        // svi čvorovi stabla
 
     /*
         KONSTRUKTOR
@@ -69,7 +69,7 @@ struct SuffixTree {
         orig_len = (int)s.size() - 1;
 
         nodes.reserve(2 * (int)s.size() + 5);
-        nodes.push_back(Node{0, {}, -1});   // čvor 0 = root
+        nodes.push_back(Node{0, {}, -1}); // čvor 0 = root
 
         // ubacujemo sve sufikse
         for(int i = 0; i < (int)s.size(); i++) {
@@ -96,8 +96,9 @@ struct SuffixTree {
 
     int lcp_limited(int a, int b, int maxLen) const {
         int k = 0;
-        
-        while(k < maxLen && a + k < (int)s.size() && b + k < (int)s.size() && s[a + k] == s[b + k]) {
+
+        while(k < maxLen && a + k < (int)s.size() && b + k < (int)s.size() &&
+              s[a + k] == s[b + k]) {
             k++;
         }
         return k;
@@ -108,8 +109,8 @@ struct SuffixTree {
     */
 
     void insert_suffix(int start) {
-        int v = 0;        // počinjemo iz root-a
-        int i = start;    // trenutna pozicija u stringu
+        int v = 0;     // počinjemo iz root-a
+        int i = start; // trenutna pozicija u stringu
 
         while(i < (int)s.size()) {
             char c = s[i];
@@ -119,7 +120,7 @@ struct SuffixTree {
 
             // Ako ne postoji → dodajemo novu granu i list
             if(it == nodes[v].next.end()) {
-                int leaf = new_node();
+                int leaf                 = new_node();
                 nodes[leaf].suffix_index = start;
 
                 nodes[v].next[c] = Edge{leaf, i, (int)s.size()};
@@ -156,8 +157,8 @@ struct SuffixTree {
             nodes[mid].next[s[oldChild.l]] = oldChild;
 
             // Dodajemo novu granu za ostatak sufiksa
-            int leaf = new_node();
-            nodes[leaf].suffix_index = start;
+            int leaf                  = new_node();
+            nodes[leaf].suffix_index  = start;
             nodes[mid].next[s[i + k]] = Edge{leaf, i + k, (int)s.size()};
 
             return;
@@ -178,12 +179,10 @@ struct SuffixTree {
     */
     void longest_repeat_dfs(int v, int depth, int& best_len, int& best_node) const {
 
-        //DOPUNA
-        // unutrašnji čvor (nije root i nije list)
-        
+        // DOPUNA
+        //  unutrašnji čvor (nije root i nije list)
 
         // rekurzivno idemo kroz decu
-        
     }
 
     /*
@@ -193,8 +192,8 @@ struct SuffixTree {
             {pozicija u originalnoj niskoj, dužina}
     */
 
-    std::pair<int,int> longest_repeated_substring_pos_len() const {
-        int best_len = 0;
+    std::pair<int, int> longest_repeated_substring_pos_len() const {
+        int best_len  = 0;
         int best_node = -1;
 
         longest_repeat_dfs(0, 0, best_len, best_node);

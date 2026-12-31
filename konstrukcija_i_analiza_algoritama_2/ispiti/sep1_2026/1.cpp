@@ -7,37 +7,36 @@
 
 struct Node {
     int value;
-    int next;               // Indeks sledeceg cvora; -1 znaci kraj.
-    int reversedNext = -1;  // Pomocni pokazivac.
+    int next;              // Indeks sledeceg cvora; -1 znaci kraj.
+    int reversedNext = -1; // Pomocni pokazivac.
 };
 
 // Paralelno izvrsava action(i) za i = 0, ..., n-1.
 // Svaka nit obradjuje svoj interval indeksa vektora.
 // Pretpostavke: 1 <= p <= n i action ne baca izuzetke.
-template <typename F>
-void parallelFor(int n, int p, F action) {
+template <typename F> void parallelFor(int n, int p, F action) {
     std::vector<std::thread> threads;
     threads.reserve(p);
 
     try {
         for(int t = 0; t < p; ++t) {
             int begin = static_cast<int>(1LL * n * t / p);
-            int end = static_cast<int>(1LL * n * (t + 1) / p);
+            int end   = static_cast<int>(1LL * n * (t + 1) / p);
 
             threads.emplace_back([&, begin, end]() {
-                for (int i = begin; i < end; ++i)
+                for(int i = begin; i < end; ++i)
                     action(i);
             });
         }
-    } catch (...) {
+    } catch(...) {
         // Ako pokretanje neke niti ne uspe, sacekati vec pokrenute.
-        for(auto& thread : threads) {
+        for(auto& thread: threads) {
             thread.join();
         }
         throw;
     }
 
-    for(auto& thread : threads) {
+    for(auto& thread: threads) {
         thread.join();
     }
 }
@@ -66,13 +65,12 @@ int reverseList(std::vector<Node>& a, int head, int p) {
         throw std::invalid_argument("Neispravan indeks pocetka.");
     }
 
-    p = std::min(p, n);
+    p           = std::min(p, n);
     int newHead = -1;
 
-    //VAS KOD: 
-    //Stari pocetak postaje kraj obrnute liste.
-    
-    
+    // VAS KOD:
+    // Stari pocetak postaje kraj obrnute liste.
+
     // FAZA 1: citamo stare veze i formiramo pomocne obrnute veze.
     parallelFor(n, p, [&](int i) {
         // [B] VAS KOD: obrnuta veza i novi pocetak liste.

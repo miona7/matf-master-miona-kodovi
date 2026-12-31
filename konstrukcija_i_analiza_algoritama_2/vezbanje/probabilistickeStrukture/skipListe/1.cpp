@@ -2,13 +2,14 @@
 
 Nad datom strukturom skip liste realizuj sledeće dve funkcije:
 
-- int pronadjiMaksimum(Cvor* koren) — vraća najveći ključ u skip listi. Ako je lista prazna (tj. u njoj se nalazi 
-samo sentinela sa ključem 0 koja nema dalje elemente na nivou 0), funkcija vraća INT_MIN.
+- int pronadjiMaksimum(Cvor* koren) — vraća najveći ključ u skip listi. Ako je lista prazna (tj. u
+njoj se nalazi samo sentinela sa ključem 0 koja nema dalje elemente na nivou 0), funkcija vraća
+INT_MIN.
 
-- void obrisiOpseg(Cvor* koren, int minV, int maxV) — pronalazi i briše iz skip liste sve čvorove čiji se
-ključevi nalaze u zatvorenom intervalu [minV, maxV]. Operacija treba efikasno da preskače obrisane elemente na 
-svim nivoima (možeš iskoristiti logiku sličnu postojećoj funkciji brisi za svaki ključ iz tog opsega, ili optimizovati 
-prolazak kroz listu). */
+- void obrisiOpseg(Cvor* koren, int minV, int maxV) — pronalazi i briše iz skip liste sve čvorove
+čiji se ključevi nalaze u zatvorenom intervalu [minV, maxV]. Operacija treba efikasno da preskače
+obrisane elemente na svim nivoima (možeš iskoristiti logiku sličnu postojećoj funkciji brisi za
+svaki ključ iz tog opsega, ili optimizovati prolazak kroz listu). */
 
 #include <iostream>
 #include <vector>
@@ -17,11 +18,11 @@ prolazak kroz listu). */
 #include <cassert>
 #include <limits>
 
-const int brojNivoa = 4;
-const double p = 0.5;
+const int    brojNivoa = 4;
+const double p         = 0.5;
 
 struct Cvor {
-    int kljuc;
+    int                kljuc;
     std::vector<Cvor*> sledeci;
 };
 
@@ -30,7 +31,7 @@ Cvor* novaSkipLista(int brojNivoa) {
 }
 
 // odredjuje slucajan broj iz intervala [0, 1)
-double slucajanBroj() { 
+double slucajanBroj() {
     return rand() / (RAND_MAX + 1.0);
 }
 
@@ -74,15 +75,15 @@ void umetni(Cvor* cvor, int kljuc) {
         }
         prethodni[nivo] = cvor;
     }
-    
+
     if(poredi(cvor->sledeci[0], kljuc) == 0) {
         return;
     }
 
     auto novi = new Cvor{kljuc, std::vector<Cvor*>(slucajanNivo())};
-    
+
     for(int nivo = 0; nivo < novi->sledeci.size(); nivo++) {
-        novi->sledeci[nivo] = prethodni[nivo]->sledeci[nivo];
+        novi->sledeci[nivo]            = prethodni[nivo]->sledeci[nivo];
         prethodni[nivo]->sledeci[nivo] = novi;
     }
 }
@@ -90,7 +91,7 @@ void umetni(Cvor* cvor, int kljuc) {
 // brise cvor sa zadatim kljucem iz skip liste
 void brisi(Cvor* cvor, int kljuc) {
     std::vector<Cvor*> prethodni(brojNivoa);
-    
+
     for(int nivo = brojNivoa - 1; nivo >= 0; nivo--) {
         while(poredi(cvor->sledeci[nivo], kljuc) < 0) {
             cvor = cvor->sledeci[nivo];
@@ -103,7 +104,7 @@ void brisi(Cvor* cvor, int kljuc) {
     }
 
     auto pronadjen = cvor->sledeci[0];
-    
+
     for(int nivo = 0; nivo < pronadjen->sledeci.size(); nivo++) {
         prethodni[nivo]->sledeci[nivo] = pronadjen->sledeci[nivo];
     }
@@ -111,31 +112,32 @@ void brisi(Cvor* cvor, int kljuc) {
     delete pronadjen;
 }
 
-// ispisuje skip listu. Lista se ispisuje odozgo na dole i u svakom redu ispisani su svi nivoi datog cvora
+// ispisuje skip listu. Lista se ispisuje odozgo na dole i u svakom redu ispisani su svi nivoi datog
+// cvora
 void ispis(Cvor* cvor, int brojNivoa) {
     if(cvor == nullptr) {
         return;
     }
 
     std::cout << std::setw(4) << cvor->kljuc << " ";
-    
+
     for(size_t i = 1; i < cvor->sledeci.size(); i++) {
         std::cout << std::setw(4);
-        
+
         if(cvor->sledeci[i] != nullptr) {
             std::cout << cvor->sledeci[i]->kljuc << " ";
         } else {
-            std::cout << "X" << " ";    
+            std::cout << "X" << " ";
         }
     }
 
     for(size_t i = 0; i < brojNivoa - cvor->sledeci.size(); i++) {
         std::cout << std::setw(4) << "|" << " ";
     }
-    
+
     std::cout << std::endl;
     std::cout << std::setw(4) << "|" << " ";
-    
+
     for(size_t i = 0; i < brojNivoa - 1; i++) {
         std::cout << std::setw(4) << "|" << " ";
     }
@@ -166,11 +168,12 @@ void obrisiOpseg(Cvor* koren, int minV, int maxV) {
         return;
     }
 
-    // mozemo proci kroz listu na nivou 0 i za svaki element ciji je kljuc u opsegu [minV, maxV] pozvati brisanje
+    // mozemo proci kroz listu na nivou 0 i za svaki element ciji je kljuc u opsegu [minV, maxV]
+    // pozvati brisanje
     Cvor* cvor = koren->sledeci[0];
     while(cvor != nullptr) {
         int id = cvor->kljuc;
-        cvor = cvor->sledeci[0]; // sacuvamo sledeci pre brisanja
+        cvor   = cvor->sledeci[0]; // sacuvamo sledeci pre brisanja
 
         if(id >= minV && id <= maxV) {
             brisi(koren, id);
@@ -188,7 +191,7 @@ int main() {
     assert(pronadjiMaksimum(koren) == std::numeric_limits<int>::min());
 
     // 2. Umetanje elemenata: {10, 20, 30, 40, 50, 60, 70}
-    for (int x : {40, 20, 60, 10, 30, 70, 50}) {
+    for(int x: {40, 20, 60, 10, 30, 70, 50}) {
         umetni(koren, x);
     }
 
@@ -200,19 +203,19 @@ int main() {
     obrisiOpseg(koren, 30, 50);
 
     assert(pronadjiMaksimum(koren) == 70); // Maksimum je i dalje 70
-    assert(nadji(koren, 40) == false);    // 40 je obrisan
-    assert(nadji(koren, 30) == false);    // 30 je obrisan
-    assert(nadji(koren, 50) == false);    // 50 je obrisan
-    assert(nadji(koren, 20) == true);     // 20 je ostao
+    assert(nadji(koren, 40) == false);     // 40 je obrisan
+    assert(nadji(koren, 30) == false);     // 30 je obrisan
+    assert(nadji(koren, 50) == false);     // 50 je obrisan
+    assert(nadji(koren, 20) == true);      // 20 je ostao
 
     // 5. Brisanje preostalih elemenata
     obrisiOpseg(koren, 1, 100);
     assert(pronadjiMaksimum(koren) == std::numeric_limits<int>::min());
 
     std::cout << "Svi testovi su prosli!\n";
-    
+
     // Oslobađanje memorije sentinela
     delete koren;
-    
+
     return 0;
 }

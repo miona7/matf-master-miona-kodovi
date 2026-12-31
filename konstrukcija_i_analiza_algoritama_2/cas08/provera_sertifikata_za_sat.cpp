@@ -26,7 +26,7 @@ bool ucitaj_formulu(int& n, std::vector<std::vector<int>>& formula, bool neprazn
     int ukupno = 0;
     for(int i = 0; i < m; i++) {
         int duzina;
-        
+
         if(!(std::cin >> duzina) || duzina < 0 || duzina > 30 || (neprazne && duzina == 0)) {
             return false;
         }
@@ -60,17 +60,17 @@ bool proveri_sat(const std::vector<std::vector<int>>& formula, const std::vector
     // TODO 2. Za svaku klauzu počni sa "nije još zadovoljena".
     //         Za literal p>0 čitaj vrednosti[p-1].
     //         Za literal p<0 negiraj vrednosti[-p-1].
-    for(auto clause : formula) {
+    for(auto clause: formula) {
         bool true_clause = false;
-        for(auto literal : clause) {
+        for(auto literal: clause) {
             int ind = abs(literal) - 1;
-            
+
             bool true_literal = (vrednosti[ind] == 1);
 
             if(literal < 0) {
                 true_literal = !true_literal;
             }
-            
+
             if(true_literal) {
                 true_clause = true;
             }
@@ -90,13 +90,13 @@ bool proveri_sat(const std::vector<std::vector<int>>& formula, const std::vector
 }
 
 int main() {
-    int n;
+    int                           n;
     std::vector<std::vector<int>> formula;
-    
+
     if(!ucitaj_formulu(n, formula)) {
         return neispravan_ulaz();
     }
-    
+
     std::vector<int> vrednosti(n);
     for(int i = 0; i < n; i++) {
         if(!(std::cin >> vrednosti[i])) {

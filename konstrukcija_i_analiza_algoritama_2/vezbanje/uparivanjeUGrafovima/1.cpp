@@ -1,18 +1,18 @@
 /* Održavanje veličine uparivanja pri uklanjanju grane u gustom / regularnom scenariju
 
-Ideja zadatka: slično 1. zadatku sa 4. časa - mesto da gradiš savršeno uparivanje od nule, 
-zamisli da već imaš uparivanje M u grafu i da se jedna grana (a, b) iz M ukloni (ili postane 
-neupotrebljiva), čime a i b postaju slobodni čvorovi. Tvoj zadatak je da dopuniš funkciju 
-popraviUparivanjePosleBrisanja koja pokušava da ponovo upari oba oslobođena čvora a i b koristeći 
-jednu postojeću uparenu granu (u1, u2) iz tekućeg uparivanja (tako da ukupan broj uparenih 
+Ideja zadatka: slično 1. zadatku sa 4. časa - mesto da gradiš savršeno uparivanje od nule,
+zamisli da već imaš uparivanje M u grafu i da se jedna grana (a, b) iz M ukloni (ili postane
+neupotrebljiva), čime a i b postaju slobodni čvorovi. Tvoj zadatak je da dopuniš funkciju
+popraviUparivanjePosleBrisanja koja pokušava da ponovo upari oba oslobođena čvora a i b koristeći
+jednu postojeću uparenu granu (u1, u2) iz tekućeg uparivanja (tako da ukupan broj uparenih
 čvorova ostane isti kao pre brisanja). */
 
 #include <iostream>
 #include <vector>
 #include <cassert>
 
-using Cvor = int;
-using Graf = std::vector<std::vector<bool>>;
+using Cvor       = int;
+using Graf       = std::vector<std::vector<bool>>;
 using Uparivanje = std::vector<Cvor>;
 
 void upari(Uparivanje& uparivanje, Cvor u, Cvor v) {
@@ -30,8 +30,9 @@ void upari(Uparivanje& uparivanje, Cvor u, Cvor v) {
     uparivanje[v] = u;
 }
 
-// U ulaznom `uparivanje` cvorovi `a` i `b` su vec slobodni (uparivanje[a] == -1 i uparivanje[b] == -1).
-// Vraca true ako je uspelo da oba postanu uparena zamenom jedne postojece grane (u1, u2), inace false.
+// U ulaznom `uparivanje` cvorovi `a` i `b` su vec slobodni (uparivanje[a] == -1 i uparivanje[b] ==
+// -1). Vraca true ako je uspelo da oba postanu uparena zamenom jedne postojece grane (u1, u2),
+// inace false.
 bool popraviUparivanjePosleBrisanja(const Graf& graf, Uparivanje& uparivanje, Cvor a, Cvor b) {
     // TODO 1: Ako je a == b ili je neki od njih vec uparen, vrati false.
     if(a == b || uparivanje[a] != -1 || uparivanje[b] != -1) {
@@ -66,11 +67,11 @@ bool popraviUparivanjePosleBrisanja(const Graf& graf, Uparivanje& uparivanje, Cv
 
 bool jeValidnoUparivanje(const Graf& graf, const Uparivanje& u) {
     int n = static_cast<int>(graf.size());
-    
+
     if(static_cast<int>(u.size()) != n) {
         return false;
     }
-    
+
     for(int i = 0; i < n; ++i) {
         if(u[i] != -1) {
             int j = u[i];
@@ -123,7 +124,7 @@ int main() {
 
     // Test 4: a == b -> false
     {
-        Graf g(3, std::vector<bool>(3, false));
+        Graf       g(3, std::vector<bool>(3, false));
         Uparivanje up = {-1, -1, -1};
         assert(popraviUparivanjePosleBrisanja(g, up, 1, 1) == false);
     }

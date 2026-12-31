@@ -2,11 +2,13 @@
 
 Proširi klasu BlumovFilter sa dve nove metode:
 
-- std::size_t brojPostavljenihBitova() const — vraća ukupan broj bitova koji su postavljeni na 1 u unutrašnjem vektoru bitovi.
+- std::size_t brojPostavljenihBitova() const — vraća ukupan broj bitova koji su postavljeni na 1 u
+unutrašnjem vektoru bitovi.
 
-- bool presek(const BlumovFilter& drugi) const — prima referencu na drugi Blumov filter (pretpostavlja se da imaju 
-iste parametre m i k) i vraća true ako je presek njihovih bitova neprazan (tj. ako postoji bar jedna pozicija na kojoj 
-su oba filtera postavila bit na 1). U suprotnom vraća false. */
+- bool presek(const BlumovFilter& drugi) const — prima referencu na drugi Blumov filter
+(pretpostavlja se da imaju iste parametre m i k) i vraća true ako je presek njihovih bitova neprazan
+(tj. ako postoji bar jedna pozicija na kojoj su oba filtera postavila bit na 1). U suprotnom vraća
+false. */
 
 #include <iostream>
 #include <vector>
@@ -16,7 +18,7 @@ su oba filtera postavila bit na 1). U suprotnom vraća false. */
 #include <cassert>
 
 class BlumovFilter {
-    std::size_t m, k;
+    std::size_t       m, k;
     std::vector<bool> bitovi;
 
     // Tri zasebne nastavne hes funkcije, racunate direktno iz x.
@@ -29,13 +31,13 @@ class BlumovFilter {
     }
 
 public:
-    BlumovFilter(std::size_t brojBitova, std::size_t brojFunkcija) 
+    BlumovFilter(std::size_t brojBitova, std::size_t brojFunkcija)
         : m(brojBitova), k(brojFunkcija) {
-            
+
         if(m < 1 || m > 128 || k < 1 || k > 3) {
             throw std::invalid_argument("Neispravni parametri.");
         }
-            
+
         bitovi.assign(m, false);
     }
 
@@ -78,10 +80,10 @@ public:
             throw std::logic_error("Niz bitova nema m elemenata.");
         }
 
-        for(bool bit : bitovi) {
+        for(bool bit: bitovi) {
             std::cout << (bit ? '1' : '0');
         }
-        
+
         std::cout << '\n';
     }
 };
@@ -114,7 +116,8 @@ int main() {
 
     assert(bf2.mozdaSadrzi(30) == true);
     assert(bf2.mozdaSadrzi(50) == true);
-    assert(bf2.mozdaSadrzi(10) == false); // bf2 nema 10 (mada može biti lažno pozitivan, ali za ove parametre uglavnom vrati false)
+    assert(bf2.mozdaSadrzi(10) == false); // bf2 nema 10 (mada može biti lažno pozitivan, ali za ove
+                                          // parametre uglavnom vrati false)
 
     // 4. Test preseka filtera
     // Pošto oba filtera sadrže ključ 30, njihovi bitovi se moraju preklapati

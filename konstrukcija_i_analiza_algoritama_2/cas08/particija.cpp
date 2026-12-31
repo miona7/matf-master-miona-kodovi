@@ -21,7 +21,7 @@ bool kraj_ulaza() {
 bool jednaka_particija(const vector<int>& a) {
     // TODO 1. Izračunaj zbir. Neparan zbir odmah daje false.
     long long zbir = 0;
-    for(auto x : a) {
+    for(auto x: a) {
         zbir += x;
     }
 
@@ -30,7 +30,7 @@ bool jednaka_particija(const vector<int>& a) {
     }
 
     // TODO 2. Cilj je zbir/2. Napravi niz moze[0..cilj], početno samo moze[0]=1.
-    long long cilj = zbir / 2;
+    long long   cilj = zbir / 2;
     vector<int> moze(cilj + 1);
     moze[0] = 1;
 
@@ -40,7 +40,7 @@ bool jednaka_particija(const vector<int>& a) {
     for(int i = 0; i < a.size(); i++) {
         int x = a[i];
         for(int s = cilj; s >= x; s--) {
-            if(moze[s -x] == 1) {
+            if(moze[s - x] == 1) {
                 moze[s] = 1;
             }
         }
@@ -52,14 +52,18 @@ bool jednaka_particija(const vector<int>& a) {
 
 int main() {
     int n;
-    if (!(cin >> n) || n < 0 || n > 100) return neispravan_ulaz();
+    if(!(cin >> n) || n < 0 || n > 100)
+        return neispravan_ulaz();
     vector<int> a(n);
-    int zbir = 0;
-    for (int i = 0; i < n; i++) {
-        if (!(cin >> a[i]) || a[i] < 0 || a[i] > 200000) return neispravan_ulaz();
+    int         zbir = 0;
+    for(int i = 0; i < n; i++) {
+        if(!(cin >> a[i]) || a[i] < 0 || a[i] > 200000)
+            return neispravan_ulaz();
         zbir += a[i];
-        if (zbir > 200000) return neispravan_ulaz();
+        if(zbir > 200000)
+            return neispravan_ulaz();
     }
-    if (!kraj_ulaza()) return neispravan_ulaz();
+    if(!kraj_ulaza())
+        return neispravan_ulaz();
     cout << (jednaka_particija(a) ? "DA" : "NE") << '\n';
 }

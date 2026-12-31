@@ -16,15 +16,17 @@ bool kraj_ulaza() {
 
 // Ulaz: n m, pa m klauza sa tacno sirina literala.
 // Nema broja duzine ispred klauze. Literal -i oznacava negaciju x_i.
-bool ucitaj_formulu(int& n, vector<vector<int>>& formula, int sirina,
-                   int najveci_n, int najveci_m) {
+bool ucitaj_formulu(int& n, vector<vector<int>>& formula, int sirina, int najveci_n,
+                    int najveci_m) {
     int m;
-    if (!(cin >> n >> m) || n < 0 || n > najveci_n || m < 0 || m > najveci_m) return false;
+    if(!(cin >> n >> m) || n < 0 || n > najveci_n || m < 0 || m > najveci_m)
+        return false;
     formula.assign(m, vector<int>(sirina));
-    for (int c = 0; c < m; c++) {
-        for (int j = 0; j < sirina; j++) {
+    for(int c = 0; c < m; c++) {
+        for(int j = 0; j < sirina; j++) {
             int l;
-            if (!(cin >> l) || l == 0 || l < -n || l > n) return false;
+            if(!(cin >> l) || l == 0 || l < -n || l > n)
+                return false;
             formula[c][j] = l;
         }
     }
@@ -32,7 +34,9 @@ bool ucitaj_formulu(int& n, vector<vector<int>>& formula, int sirina,
 }
 bool ucitaj_niz(int n, vector<int>& a) {
     a.resize(n);
-    for (int i = 0; i < n; i++) if (!(cin >> a[i])) return false;
+    for(int i = 0; i < n; i++)
+        if(!(cin >> a[i]))
+            return false;
     return true;
 }
 
@@ -42,7 +46,7 @@ bool proveri_4sat(int n, const vector<vector<int>>& formula, const vector<int>& 
         return false;
     }
 
-    for(int v : vrednost) {
+    for(int v: vrednost) {
         if(v != 0 && v != 1) {
             return false;
         }
@@ -54,10 +58,10 @@ bool proveri_4sat(int n, const vector<vector<int>>& formula, const vector<int>& 
     // TODO 3. Ako su sva cetiri netacna, vrati false.
     // TODO 4. Kada sve klauze prodju, vrati true.
 
-    for(auto klauza : formula) {
+    for(auto klauza: formula) {
         bool klauza_je_tacna = false;
-        for(auto l : klauza) {
-            int ind = abs(l) - 1;
+        for(auto l: klauza) {
+            int  ind              = abs(l) - 1;
             bool literal_je_tacan = (vrednost[ind] == 1);
             if(l < 0) {
                 literal_je_tacan = !literal_je_tacan;
@@ -77,9 +81,10 @@ bool proveri_4sat(int n, const vector<vector<int>>& formula, const vector<int>& 
 }
 
 int main() {
-    int n;
+    int                 n;
     vector<vector<int>> formula;
-    vector<int> vrednost;
-    if (!ucitaj_formulu(n, formula, 4, 31, 60) || !ucitaj_niz(n, vrednost) || !kraj_ulaza()) return neispravan_ulaz();
+    vector<int>         vrednost;
+    if(!ucitaj_formulu(n, formula, 4, 31, 60) || !ucitaj_niz(n, vrednost) || !kraj_ulaza())
+        return neispravan_ulaz();
     cout << (proveri_4sat(n, formula, vrednost) ? "DA" : "NE") << '\n';
 }

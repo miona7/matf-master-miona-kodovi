@@ -15,7 +15,8 @@ bool kraj_ulaza() {
     return !(std::cin >> visak);
 }
 
-bool proveri_turu(const std::vector<std::vector<long long>>& d, const std::vector<int>& put, long long budzet) {
+bool proveri_turu(const std::vector<std::vector<long long>>& d, const std::vector<int>& put,
+                  long long budzet) {
     int n = (int)d.size();
     // TODO 1. Mora biti tačno n oznaka. Proveri opseg i da nema ponavljanja.
     if(put.size() != n) {
@@ -38,11 +39,11 @@ bool proveri_turu(const std::vector<std::vector<long long>>& d, const std::vecto
     // TODO 3. Saberi cene između uzastopnih gradova u promenljivu long long.
     long long zbir = 0;
     for(int i = 1; i < n; i++) {
-        zbir += d[put[i-1]][put[i]];
+        zbir += d[put[i - 1]][put[i]];
     }
 
     // TODO 4. Dodaj d[put[n-1]][put[0]] za povratak na početak.
-    zbir += d[put[n-1]][put[0]];
+    zbir += d[put[n - 1]][put[0]];
 
     // TODO 5. Uporedi ceo zbir sa budzet.
     return zbir <= budzet;
@@ -57,7 +58,7 @@ int main() {
     std::vector<std::vector<long long>> d(n, std::vector<long long>(n));
 
     for(int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
+        for(int j = 0; j < n; j++) {
             if(!(std::cin >> d[i][j]) || d[i][j] < 0 || d[i][j] > 1000000000) {
                 return neispravan_ulaz();
             }
@@ -65,7 +66,7 @@ int main() {
     }
 
     for(int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
+        for(int j = 0; j < n; j++) {
             if(d[i][j] != d[j][i] || (i == j && d[i][j] != 0)) {
                 return neispravan_ulaz();
             }
@@ -73,8 +74,9 @@ int main() {
     }
 
     long long budzet;
-    int r;
-    if(!(std::cin >> budzet >> r) || budzet < 0 || budzet > 1000000000000000LL || r < 0 || r > 120) {
+    int       r;
+    if(!(std::cin >> budzet >> r) || budzet < 0 || budzet > 1000000000000000LL || r < 0 ||
+       r > 120) {
         return neispravan_ulaz();
     }
 
@@ -89,7 +91,6 @@ int main() {
     if(!kraj_ulaza()) {
         return neispravan_ulaz();
     }
-    
+
     std::cout << (proveri_turu(d, put, budzet) ? "DA" : "NE") << '\n';
 }
-

@@ -4,10 +4,10 @@
 #include <cassert>
 
 struct Node {
-    int key;
-    bool oznaka = false;
-    Node* levo = nullptr;
-    Node* desno = nullptr;
+    int   key;
+    bool  oznaka = false;
+    Node* levo   = nullptr;
+    Node* desno  = nullptr;
 };
 
 // Dopuniti samo delove [A]-[E].
@@ -52,11 +52,11 @@ void ispisiOznacene(const Node* x) {
     }
 
     ispisiOznacene(x->levo);
-    
+
     if(x->oznaka) {
         std::cout << x->key << ' ';
     }
-    
+
     ispisiOznacene(x->desno);
 }
 
@@ -67,22 +67,22 @@ void skupiOznacene(const Node* x, std::vector<int>& rez) {
     }
 
     skupiOznacene(x->levo, rez);
-    
+
     if(x->oznaka) {
         rez.push_back(x->key);
     }
-    
+
     skupiOznacene(x->desno, rez);
 }
 
 int main() {
     Node n40{40}, n20{20}, n60{60};
     Node n10{10}, n30{30}, n50{50}, n70{70};
-    n40.levo = &n20;
+    n40.levo  = &n20;
     n40.desno = &n60;
-    n20.levo = &n10;
+    n20.levo  = &n10;
     n20.desno = &n30;
-    n60.levo = &n50;
+    n60.levo  = &n50;
     n60.desno = &n70;
 
     const int rezultat = oznaciSAVL(&n40);
@@ -92,14 +92,12 @@ int main() {
     // Ocekuje se: oznaceni cvorovi 20 i 60, rezultat -3.
 
     // TEST 1: Prazno stablo [A]
-    {
-        assert(oznaciSAVL(nullptr) == 0);
-    }
+    { assert(oznaciSAVL(nullptr) == 0); }
 
     // TEST 2: Jedan cvor (list) -> l=0, d=0 -> ulazi u [E], vraca 1, nije oznacen
     {
-        Node n1{10, true}; // namerno stavljamo true da testiramo reset u [A]
-        int visina = oznaciSAVL(&n1);
+        Node             n1{10, true}; // namerno stavljamo true da testiramo reset u [A]
+        int              visina = oznaciSAVL(&n1);
         std::vector<int> oz;
         skupiOznacene(&n1, oz);
 
@@ -112,7 +110,7 @@ int main() {
         Node n10{10}, n20{20};
         n20.levo = &n10;
 
-        int visina = oznaciSAVL(&n20);
+        int              visina = oznaciSAVL(&n20);
         std::vector<int> oz;
         skupiOznacene(&n20, oz);
 
@@ -129,11 +127,11 @@ int main() {
     // Visina levo = 2, desno = 1 -> nisu jednake -> 30 NIJE S-AVL, vraca 3
     {
         Node n10{10}, n20{20}, n30{30, true}, n40{40};
-        n30.levo = &n20;
+        n30.levo  = &n20;
         n30.desno = &n40;
-        n20.levo = &n10;
+        n20.levo  = &n10;
 
-        int visina = oznaciSAVL(&n30);
+        int              visina = oznaciSAVL(&n30);
         std::vector<int> oz;
         skupiOznacene(&n30, oz);
 
@@ -146,11 +144,14 @@ int main() {
     {
         Node n40{40, true}, n20{20}, n60{60};
         Node n10{10}, n30{30}, n50{50}, n70{70};
-        n40.levo = &n20; n40.desno = &n60;
-        n20.levo = &n10; n20.desno = &n30;
-        n60.levo = &n50; n60.desno = &n70;
+        n40.levo  = &n20;
+        n40.desno = &n60;
+        n20.levo  = &n10;
+        n20.desno = &n30;
+        n60.levo  = &n50;
+        n60.desno = &n70;
 
-        int visina = oznaciSAVL(&n40);
+        int              visina = oznaciSAVL(&n40);
         std::vector<int> oz;
         skupiOznacene(&n40, oz);
 
@@ -172,15 +173,15 @@ int main() {
     // Koren 50 treba da vrati -(max(2, 3) + 1) = -4, oznacen samo 20.
     {
         Node n50{50}, n20{20}, n10{10}, n30{30}, n70{70}, n80{80}, n90{90};
-        n50.levo = &n20;
-        n20.levo = &n10;
+        n50.levo  = &n20;
+        n20.levo  = &n10;
         n20.desno = &n30;
 
         n50.desno = &n70;
         n70.desno = &n80;
         n80.desno = &n90;
 
-        int visina = oznaciSAVL(&n50);
+        int              visina = oznaciSAVL(&n50);
         std::vector<int> oz;
         skupiOznacene(&n50, oz);
 

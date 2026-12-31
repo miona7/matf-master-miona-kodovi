@@ -83,7 +83,7 @@ int main() {
     if(!ucitaj_graf(g)) {
         return neispravan_ulaz();
     }
-    
+
     std::vector<int> boja(g.size());
 
     for(int i = 0; i < (int)boja.size(); i++) {
@@ -91,7 +91,7 @@ int main() {
             return neispravan_ulaz();
         }
     }
-    
+
     if(!kraj_ulaza()) {
         return neispravan_ulaz();
     }

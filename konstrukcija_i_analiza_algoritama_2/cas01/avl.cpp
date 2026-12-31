@@ -2,9 +2,9 @@
 #include <vector>
 
 typedef struct Node {
-    int key;
-    int height; // broj cvorova na putu od cvora do najdubljeg lista ukljucujuci i njega
-    int size; // broj cvorova u podstablu cvora ukljucujuci i njega
+    int          key;
+    int          height; // broj cvorova na putu od cvora do najdubljeg lista ukljucujuci i njega
+    int          size;   // broj cvorova u podstablu cvora ukljucujuci i njega
     struct Node* left;
     struct Node* right;
 } Node;
@@ -24,10 +24,10 @@ int max(int a, int b) {
 
 // kreiranje novog cvora
 Node* newNode(int key) {
-    Node* n = (Node*)malloc(sizeof(Node));
-    n->key = key;
+    Node* n   = (Node*)malloc(sizeof(Node));
+    n->key    = key;
     n->height = 1;
-    n->size = 1;
+    n->size   = 1;
     n->left = n->right = nullptr;
     return n;
 }
@@ -37,9 +37,9 @@ void update(Node* n) {
     if(n == nullptr) {
         return;
     }
-    
+
     n->height = 1 + max(height(n->left), height(n->right));
-    n->size = 1 + size(n->left) + size(n->right);
+    n->size   = 1 + size(n->left) + size(n->right);
 }
 
 // balans faktor
@@ -47,38 +47,38 @@ int getBalance(Node* n) {
     if(n == nullptr) {
         return 0;
     }
-    
+
     return height(n->left) - height(n->right);
 }
 
 Node* rightRotation(Node* x) {
-    Node* y = x->left;
+    Node* y   = x->left;
     Node* tmp = y->right;
 
     // rotacija
     y->right = x;
-    x->left = tmp;
+    x->left  = tmp;
 
     update(x);
     update(y);
 
     // novi koren
-    return y; 
+    return y;
 }
 
 Node* leftRotation(Node* x) {
-    Node* y = x->right;
+    Node* y   = x->right;
     Node* tmp = y->left;
 
     // rotacija
-    y->left = x;
+    y->left  = x;
     x->right = tmp;
 
     update(x);
     update(y);
 
     // novi koren
-    return y; 
+    return y;
 }
 
 Node* insert(Node* root, int key) {
@@ -96,7 +96,7 @@ Node* insert(Node* root, int key) {
     }
 
     update(root);
-    
+
     int balance = getBalance(root);
 
     // left left
@@ -120,7 +120,7 @@ Node* insert(Node* root, int key) {
         root->right = rightRotation(root->right);
         return leftRotation(root);
     }
-    
+
     return root;
 }
 
@@ -129,9 +129,9 @@ void inorderPrint(Node* root) {
     if(root == nullptr) {
         return;
     }
-    
+
     inorderPrint(root->left);
-    std::cout << "key = " << root->key << " (size = " << root->size << ")\n"; 
+    std::cout << "key = " << root->key << " (size = " << root->size << ")\n";
     inorderPrint(root->right);
 }
 
@@ -139,13 +139,13 @@ int main() {
     Node* root = nullptr;
 
     std::vector<int> values = {20, 10, 30, 5, 15, 25, 35};
-   
+
     for(int i = 0; i < values.size(); i++) {
         root = insert(root, values[i]);
     }
 
     std::cout << "AVL stablo:" << std::endl;
     inorderPrint(root);
-    
+
     return 0;
 }

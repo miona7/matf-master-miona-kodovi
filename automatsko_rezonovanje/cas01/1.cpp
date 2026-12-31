@@ -2,11 +2,13 @@
 #include <vector>
 
 using Clause = std::vector<int>;
-using CNF = std::vector<Clause>;
+using CNF    = std::vector<Clause>;
 
 int main() {
     // a - Ana je vitez, b - Boris je vitez, c - Cane je vitez
-    int a = 1; int b = 2; int c = 3;
+    int a = 1;
+    int b = 2;
+    int c = 3;
 
     CNF formula;
 

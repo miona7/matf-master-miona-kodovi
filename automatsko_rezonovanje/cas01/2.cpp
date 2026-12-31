@@ -2,19 +2,19 @@
 #include <vector>
 
 using Clause = std::vector<int>;
-using CNF = std::vector<Clause>;
+using CNF    = std::vector<Clause>;
 
 int p(int i, int j, int k) {
-    return (i-1)*k + j;
+    return (i - 1) * k + j;
 }
 
 int main() {
     // broj cvorova, broj grana, broj boja
     int m, n, k;
     std::cin >> m >> n >> k;
-    
+
     CNF formula;
-    
+
     // svaki cvor mora biti obojen barem u jednu boju
     for(int u = 1; u <= m; u++) {
         Clause c;
@@ -27,7 +27,7 @@ int main() {
     // svaki cvor sme biti obojen u najvise jednu boju
     for(int u = 1; u <= m; u++) {
         for(int i = 1; i <= k; i++) {
-            for(int j = i+1; j <= k; j++) {
+            for(int j = i + 1; j <= k; j++) {
                 formula.push_back({-p(u, i, k), -p(u, j, k)});
             }
         }
@@ -43,7 +43,7 @@ int main() {
         }
     }
 
-    std::cout << "p cnf " << m*k << " " << formula.size() << std::endl;
+    std::cout << "p cnf " << m * k << " " << formula.size() << std::endl;
     for(const auto& c: formula) {
         for(const auto& v: c) {
             std::cout << v << " ";

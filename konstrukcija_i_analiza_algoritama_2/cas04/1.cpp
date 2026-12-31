@@ -44,7 +44,7 @@ Uparivanje maksimalnoUparivanje(const Graf& graf) {
             if(graf[v][u] == false) {
                 continue;
             }
-          
+
             // Ako je sused slobodan, uparujemo ga sa trenutnim cvorom
             if(uparivanje[u] == -1) {
                 upari(uparivanje, v, u);
@@ -56,11 +56,11 @@ Uparivanje maksimalnoUparivanje(const Graf& graf) {
     return uparivanje;
 }
 
-// Vraca jedno savrseno uparivanje u gustom grafu 
+// Vraca jedno savrseno uparivanje u gustom grafu
 // (svaki cvor ima barem n/2 suseda, gde je ukupan broj cvorova n)
 Uparivanje savrsenoUparivanjeGust(const Graf& graf) {
     // ZADATAK: Dopuni ovu funkciju. Ostale funkcije su vec date.
-    
+
     // 1. Napravi pocetno maksimalno uparivanje pomocu date funkcije.
     Uparivanje uparivanje = maksimalnoUparivanje(graf);
 
@@ -80,7 +80,8 @@ Uparivanje savrsenoUparivanjeGust(const Graf& graf) {
 
         // 3. Pregledaj grane tekuceg uparivanja: za cvor u1 procitaj njegov par u2.
         // Preskoci slobodne cvorove. Razmotri oba redosleda krajeva grane.
-        Cvor v1 = slobodni[0]; Cvor v2 = slobodni[1];
+        Cvor v1 = slobodni[0];
+        Cvor v2 = slobodni[1];
         for(Cvor u1 = 0; u1 < graf.size(); u1++) {
             Cvor u2 = uparivanje[u1];
             if(u2 == -1) {
@@ -100,8 +101,7 @@ Uparivanje savrsenoUparivanjeGust(const Graf& graf) {
 
         // 6. Ponovi postupak dok svi cvorovi ne budu upareni.
     }
-    
-    
+
     // PRIVREMENO: Ovaj povratak omogucava kompajliranje, ali ne resava zadatak.
     // Ukloni ga kada napises svoje resenje i vrati izracunato uparivanje.
     // return Uparivanje(graf.size(), -1);
@@ -112,16 +112,16 @@ int main() {
     int n, m;
     std::cin >> n >> m;
     Graf graf(n, std::vector<bool>(n, false));
-    
+
     while(m--) {
         int u, v;
         std::cin >> u >> v;
         graf[u][v] = graf[v][u] = true;
     }
 
-    Uparivanje u = savrsenoUparivanjeGust(graf);
+    Uparivanje                         u = savrsenoUparivanjeGust(graf);
     std::vector<std::pair<Cvor, Cvor>> izlaz;
-    
+
     for(int i = 0; i < u.size(); i++) {
         if(u[i] != -1 && u[i] > i) {
             izlaz.push_back({i, u[i]});
@@ -129,8 +129,8 @@ int main() {
     }
 
     std::cout << izlaz.size() << std::endl;
-    
-    for(auto p : izlaz) {
+
+    for(auto p: izlaz) {
         std::cout << p.first << " " << p.second << std::endl;
     }
 

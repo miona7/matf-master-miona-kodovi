@@ -5,9 +5,9 @@ Konstruisati strukturu podataka koja podržava sledeće operacije u realnom vrem
 - obrisi(x) – Brisanje elementa x iz kolekcije
 - nadji_medijanu() – Pronalaženje medijane trenutnih elemenata
 
-Kako koristiti AVL stablo: Prošireno AVL stablo (gde svaki čvor zna veličinu svog podstabla) 
+Kako koristiti AVL stablo: Prošireno AVL stablo (gde svaki čvor zna veličinu svog podstabla)
 omogućava pronalazak k-tog najmanjeg elementa u vremenu O(log n). Pošto je medijana zapravo
-(n/2)-ti po redu element, operacija find_median() traje O(log n) (ili O(1) ako se čuva pokazivač 
+(n/2)-ti po redu element, operacija find_median() traje O(log n) (ili O(1) ako se čuva pokazivač
 na medijana-čvor koji se pomera pri ubacivanju/brisanju).
 Složenost: Svaka operacija u O(log n) */
 
@@ -16,41 +16,41 @@ Složenost: Svaka operacija u O(log n) */
 #include <algorithm>
 
 struct Cvor {
-    int kljuc;
+    int   kljuc;
     Cvor* levo;
     Cvor* desno;
-    int visina;
-    int faktorRavnoteze;
-    bool oznaka = false;
-    int velicina; // velicina stabla
+    int   visina;
+    int   faktorRavnoteze;
+    bool  oznaka = false;
+    int   velicina; // velicina stabla
 
     void azurirajVrednosti() {
-        int visinaLevo = levo != nullptr ? levo->visina : -1;
+        int visinaLevo  = levo != nullptr ? levo->visina : -1;
         int visinaDesno = desno != nullptr ? desno->visina : -1;
-        visina = 1 + std::max(visinaLevo, visinaDesno);
+        visina          = 1 + std::max(visinaLevo, visinaDesno);
         faktorRavnoteze = visinaLevo - visinaDesno;
 
-        int velicinaLevo = levo != nullptr ? levo->velicina : 0;
-        int velicinaDesno = desno != nullptr ? desno->velicina: 0;
-        velicina = 1 + velicinaLevo + velicinaDesno;
+        int velicinaLevo  = levo != nullptr ? levo->velicina : 0;
+        int velicinaDesno = desno != nullptr ? desno->velicina : 0;
+        velicina          = 1 + velicinaLevo + velicinaDesno;
     }
 };
 
 inline Cvor* rotacijaLL(Cvor* A) {
-    Cvor* B = A->levo;
-    A->levo = B->desno;
+    Cvor* B  = A->levo;
+    A->levo  = B->desno;
     B->desno = A;
-    A->azurirajVrednosti();  
+    A->azurirajVrednosti();
     B->azurirajVrednosti();
     return B;
 }
 
 inline Cvor* rotacijaLR(Cvor* A) {
-    Cvor* B = A->levo;
-    Cvor* D = B->desno;
+    Cvor* B  = A->levo;
+    Cvor* D  = B->desno;
     B->desno = D->levo;
-    A->levo = D->desno;
-    D->levo = B;
+    A->levo  = D->desno;
+    D->levo  = B;
     D->desno = A;
     A->azurirajVrednosti();
     B->azurirajVrednosti();
@@ -59,12 +59,12 @@ inline Cvor* rotacijaLR(Cvor* A) {
 }
 
 inline Cvor* rotacijaRL(Cvor* A) {
-    Cvor* B = A->desno;
-    Cvor* D = B->levo;
-    B->levo = D->desno;
+    Cvor* B  = A->desno;
+    Cvor* D  = B->levo;
+    B->levo  = D->desno;
     A->desno = D->levo;
     D->desno = B;
-    D->levo = A;
+    D->levo  = A;
     A->azurirajVrednosti();
     B->azurirajVrednosti();
     D->azurirajVrednosti();
@@ -72,9 +72,9 @@ inline Cvor* rotacijaRL(Cvor* A) {
 }
 
 inline Cvor* rotacijaRR(Cvor* A) {
-    Cvor* B = A->desno;
+    Cvor* B  = A->desno;
     A->desno = B->levo;
-    B->levo = A;
+    B->levo  = A;
     A->azurirajVrednosti();
     B->azurirajVrednosti();
     return B;
@@ -84,9 +84,9 @@ inline Cvor* balansiraj(Cvor* koren) {
     if(koren == nullptr) {
         return nullptr;
     }
-    
+
     koren->azurirajVrednosti();
-    
+
     if(koren->faktorRavnoteze == 2 && koren->levo->faktorRavnoteze >= 0) {
         return rotacijaLL(koren);
     }
@@ -98,11 +98,11 @@ inline Cvor* balansiraj(Cvor* koren) {
     if(koren->faktorRavnoteze == -2 && koren->desno->faktorRavnoteze > 0) {
         return rotacijaRL(koren);
     }
-    
+
     if(koren->faktorRavnoteze == -2 && koren->desno->faktorRavnoteze <= 0) {
         return rotacijaRR(koren);
     }
-    
+
     return koren;
 }
 
@@ -124,8 +124,12 @@ inline bool pronadji(Cvor* koren, int x) {
 
 inline Cvor* umetni(Cvor* koren, int x) {
     if(koren == nullptr) {
-        return new Cvor{.kljuc = x, .levo = nullptr, .desno = nullptr,
-                        .visina = 0, .faktorRavnoteze = 0, .velicina = 1};
+        return new Cvor{.kljuc           = x,
+                        .levo            = nullptr,
+                        .desno           = nullptr,
+                        .visina          = 0,
+                        .faktorRavnoteze = 0,
+                        .velicina        = 1};
     }
 
     if(x < koren->kljuc) {
@@ -173,9 +177,9 @@ inline Cvor* brisi(Cvor* koren, int x) {
     }
 
     Cvor* sledeci = najmanji(koren->desno);
-    koren->kljuc = sledeci->kljuc;
-    koren->desno = brisi(koren->desno, sledeci->kljuc);
-    
+    koren->kljuc  = sledeci->kljuc;
+    koren->desno  = brisi(koren->desno, sledeci->kljuc);
+
     return balansiraj(koren);
 }
 
@@ -185,7 +189,7 @@ inline void ispis(Cvor* koren, int dubina) {
     }
 
     ispis(koren->desno, dubina + 1);
-    std::cout << std::string(4*dubina, ' ');
+    std::cout << std::string(4 * dubina, ' ');
     std::cout << koren->kljuc << '\n';
     ispis(koren->levo, dubina + 1);
 }
@@ -224,7 +228,8 @@ inline bool nadji_medijanu(Cvor* koren, double& medijana) {
 
     int n = koren->velicina; // velicina celog stabla
     if(n % 2 == 0) {
-        int a; int b;
+        int a;
+        int b;
         kTiElement(koren, n / 2, a);
         kTiElement(koren, n / 2 - 1, b);
         medijana = (a + b) / 2.0;
@@ -239,13 +244,13 @@ inline bool nadji_medijanu(Cvor* koren, double& medijana) {
 
 int main() {
     Cvor* stablo = nullptr;
-    stablo = umetni(stablo, 40);
-    stablo = umetni(stablo, 60);
-    stablo = umetni(stablo, 20);
-    stablo = umetni(stablo, 30);
-    stablo = umetni(stablo, 10);
-    stablo = umetni(stablo, 70);
-    stablo = umetni(stablo, 50);
+    stablo       = umetni(stablo, 40);
+    stablo       = umetni(stablo, 60);
+    stablo       = umetni(stablo, 20);
+    stablo       = umetni(stablo, 30);
+    stablo       = umetni(stablo, 10);
+    stablo       = umetni(stablo, 70);
+    stablo       = umetni(stablo, 50);
     // stablo = umetni(stablo, 80);
 
     double medijana;

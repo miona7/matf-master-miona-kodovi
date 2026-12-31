@@ -2,10 +2,10 @@
 #include <vector>
 
 using Clause = std::vector<int>;
-using CNF = std::vector<Clause>;
+using CNF    = std::vector<Clause>;
 
 int p(int i, int j) {
-    return (i-1)*4 + j;
+    return (i - 1) * 4 + j;
 }
 
 int main() {
@@ -22,7 +22,7 @@ int main() {
 
     for(int i = 1; i <= 4; i++) {
         for(int j = 1; j <= 4; j++) {
-            for(int k = j+1; k <= 4; k++) {
+            for(int k = j + 1; k <= 4; k++) {
                 // 2 predavanja ne smeju biti u istom terminu
                 formula.push_back({-p(j, i), -p(k, i)});
                 // 1 predavanje ne moze biti u 2 termina
@@ -42,7 +42,7 @@ int main() {
     // VI ni u prvom ni u poslednjem terminu
     formula.push_back({-p(3, 1)});
     formula.push_back({-p(3, 4)});
-    
+
     // BP neposredno nakon L ili VI
     formula.push_back({-p(4, 4), p(1, 3), p(3, 3)});
     formula.push_back({-p(4, 3), p(1, 2), p(3, 2)});

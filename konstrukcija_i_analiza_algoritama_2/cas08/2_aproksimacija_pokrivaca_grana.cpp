@@ -19,25 +19,30 @@ bool kraj_ulaza() {
 // Prost neusmeren graf; ponovljena grana se pamti samo jednom.
 bool ucitaj_graf(vector<vector<int>>& g, int najveci_n = 60) {
     int n, m;
-    if (!(cin >> n >> m) || n < 0 || n > najveci_n || m < 0 || m > 3600) return false;
+    if(!(cin >> n >> m) || n < 0 || n > najveci_n || m < 0 || m > 3600)
+        return false;
     g.assign(n, vector<int>(n, 0));
-    for (int e = 0; e < m; e++) {
+    for(int e = 0; e < m; e++) {
         int u, v;
-        if (!(cin >> u >> v) || u < 0 || v < 0 || u >= n || v >= n || u == v) return false;
+        if(!(cin >> u >> v) || u < 0 || v < 0 || u >= n || v >= n || u == v)
+            return false;
         g[u][v] = g[v][u] = 1;
     }
     return true;
 }
 bool ucitaj_skup(vector<int>& skup) {
     int r;
-    if (!(cin >> r) || r < 0 || r > 120) return false;
+    if(!(cin >> r) || r < 0 || r > 120)
+        return false;
     skup.resize(r);
-    for (int i = 0; i < r; i++) if (!(cin >> skup[i])) return false;
+    for(int i = 0; i < r; i++)
+        if(!(cin >> skup[i]))
+            return false;
     return true;
 }
 
 vector<int> priblizni_pokrivac(const vector<vector<int>>& g) {
-    int n = (int)g.size();
+    int         n = (int)g.size();
     vector<int> uparen(n, 0), pokrivac;
     // TODO 1. Obiđi sve u<v u propisanom leksikografskom redosledu.
     // TODO 2. Ako grana postoji i OBA kraja su neuparena, izaberi je.
@@ -61,12 +66,14 @@ vector<int> priblizni_pokrivac(const vector<vector<int>>& g) {
 
 int main() {
     vector<vector<int>> g;
-    if (!ucitaj_graf(g) || !kraj_ulaza()) return neispravan_ulaz();
+    if(!ucitaj_graf(g) || !kraj_ulaza())
+        return neispravan_ulaz();
     vector<int> rezultat = priblizni_pokrivac(g);
     sort(rezultat.begin(), rezultat.end());
     cout << rezultat.size() << '\n';
-    for (int i = 0; i < (int)rezultat.size(); i++) {
-        if (i) cout << ' ';
+    for(int i = 0; i < (int)rezultat.size(); i++) {
+        if(i)
+            cout << ' ';
         cout << rezultat[i];
     }
     cout << '\n';

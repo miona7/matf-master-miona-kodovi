@@ -1,27 +1,27 @@
 #include <algorithm>
 
 struct Cvor {
-    int kljuc;
+    int   kljuc;
     Cvor* levo;
     Cvor* desno;
-    int visina;
-    int faktorRavnoteze;
-    bool oznaka = false;
+    int   visina;
+    int   faktorRavnoteze;
+    bool  oznaka = false;
 
     void azurirajVrednosti() {
-        int visinaLevo = levo != nullptr ? levo->visina : -1;
+        int visinaLevo  = levo != nullptr ? levo->visina : -1;
         int visinaDesno = desno != nullptr ? desno->visina : -1;
-        visina = 1 + std::max(visinaLevo, visinaDesno);
+        visina          = 1 + std::max(visinaLevo, visinaDesno);
         faktorRavnoteze = visinaLevo - visinaDesno;
     }
 };
 
 // LL: jednostruka desna rotacija oko A.
 inline Cvor* rotacijaLL(Cvor* A) {
-    Cvor* B = A->levo;
-    A->levo = B->desno;
+    Cvor* B  = A->levo;
+    A->levo  = B->desno;
     B->desno = A;
-    A->azurirajVrednosti();  // A je sada ispod B.
+    A->azurirajVrednosti(); // A je sada ispod B.
     B->azurirajVrednosti();
     return B;
 }
@@ -54,4 +54,3 @@ Cvor* kreirajListu(Cvor* koren) {
     // [D] Vrati novu glavu liste (koren može biti promenjen).
     return koren;
 }
-

@@ -11,21 +11,22 @@ using Graf = std::vector<std::vector<Cvor>>;
 // Za koren 0 odredjuje roditelje i redosled u kome roditelj dolazi pre dece.
 // Obrnut redosled zato obradjuje potomke pre njihovih predaka.
 // Iterativni obilazak ne trosi rekurzivni stek na dugackom putu.
-void odrediRoditeljeIRedosled(const Graf& graf, std::vector<Cvor>& roditelj, std::vector<Cvor>& redosled) {
+void odrediRoditeljeIRedosled(const Graf& graf, std::vector<Cvor>& roditelj,
+                              std::vector<Cvor>& redosled) {
     roditelj.assign(graf.size(), -2);
     redosled.clear();
     redosled.reserve(graf.size());
-    
+
     if(graf.empty()) {
         return;
     }
 
     roditelj[0] = -1;
     redosled.push_back(0);
-    
+
     for(std::size_t i = 0; i < redosled.size(); i++) {
         Cvor v = redosled[i];
-        for(Cvor u : graf[v]) {
+        for(Cvor u: graf[v]) {
             if(roditelj[u] == -2) {
                 roditelj[u] = v;
                 redosled.push_back(u);
@@ -67,7 +68,7 @@ std::vector<Cvor> najmanjiPokrivacStabla(const Graf& graf) {
     }
 
     return res;
-    
+
     // PRIVREMENO: Povratak omogucava kompajliranje nedovrsenog sablona.
     // return {};
 }
@@ -79,7 +80,7 @@ int main() {
     }
 
     Graf graf(n);
-    
+
     for(int i = 0; i < n - 1; i++) {
         Cvor u, v;
         std::cin >> u >> v;
@@ -88,12 +89,12 @@ int main() {
     }
 
     auto pokrivac = najmanjiPokrivacStabla(graf);
-    
+
     std::cout << pokrivac.size() << '\n';
-    for(Cvor v : pokrivac) {
+    for(Cvor v: pokrivac) {
         std::cout << v << ' ';
     }
     std::cout << '\n';
-    
+
     return 0;
 }

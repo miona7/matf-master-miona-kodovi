@@ -25,13 +25,13 @@ bool poredi_sufikse(const SufiksZaSortiranje& a, const SufiksZaSortiranje& b) {
 }
 
 std::vector<int> sufiksni_niz(const std::string& s) {
-    int n = s.size();
+    int              n = s.size();
     std::vector<int> sa(n);
     std::vector<int> rang(n);
 
     // Pre prve runde svaki blok ima jedan znak.
     for(int i = 0; i < n; i++) {
-        sa[i] = i;
+        sa[i]   = i;
         rang[i] = (unsigned char)s[i];
     }
 
@@ -42,8 +42,8 @@ std::vector<int> sufiksni_niz(const std::string& s) {
     for(int k = 1; k < n; k = k * 2) {
         std::vector<SufiksZaSortiranje> sufiksi(n);
         for(int i = 0; i < n; i++) {
-            sufiksi[i].pocetak = i;
-            sufiksi[i].prvi_rang = rang[i];
+            sufiksi[i].pocetak    = i;
+            sufiksi[i].prvi_rang  = rang[i];
             sufiksi[i].drugi_rang = -1;
             if(i + k < n) {
                 sufiksi[i].drugi_rang = rang[i + k];
@@ -58,11 +58,11 @@ std::vector<int> sufiksni_niz(const std::string& s) {
 
         // Jednaki parovi dobijaju isti rang. Stare rangove još ne menjamo.
         std::vector<int> novi_rang(n);
-        int trenutni_rang = 0;
-        novi_rang[sa[0]] = 0;
+        int              trenutni_rang = 0;
+        novi_rang[sa[0]]               = 0;
         for(int r = 1; r < n; r++) {
             if(sufiksi[r].prvi_rang != sufiksi[r - 1].prvi_rang ||
-                sufiksi[r].drugi_rang != sufiksi[r - 1].drugi_rang) {
+               sufiksi[r].drugi_rang != sufiksi[r - 1].drugi_rang) {
                 trenutni_rang++;
             }
             novi_rang[sa[r]] = trenutni_rang;
@@ -78,7 +78,7 @@ std::vector<int> sufiksni_niz(const std::string& s) {
 }
 
 std::vector<int> lcp_niz(const std::string& s, const std::vector<int>& sa) {
-    int n = s.size();
+    int              n = s.size();
     std::vector<int> rang(n);
     std::vector<int> lcp(n, 0);
 
@@ -111,13 +111,14 @@ std::vector<int> lcp_niz(const std::string& s, const std::vector<int>& sa) {
     return lcp;
 }
 
-long long broj_segmenata(const std::string& s, const std::vector<int>& sa, const std::vector<int>& lcp) {
+long long broj_segmenata(const std::string& s, const std::vector<int>& sa,
+                         const std::vector<int>& lcp) {
     // Cilj: za svaki red SA prebroj samo njegove do sada neviđene neprazne prefikse.
     int n = s.size();
     // TODO 1. Uvedi zbir tipa long long. Rang r i početak sa[r] nisu ista veličina.
     // TODO 2. Iz početka i veličine teksta izračunaj dužinu svakog sufiksa.
     long long zbir = n * (n + 1) / 2;
-    
+
     // TODO 3. Oduzmi dužinu prefiksa koji taj sufiks deli sa prethodnim.
     // TODO 4. Saberi doprinose svih rangova. Prazan tekst daje nulu.
     long long tmp = std::accumulate(lcp.begin(), lcp.end(), 0);
@@ -129,9 +130,9 @@ long long broj_segmenata(const std::string& s, const std::vector<int>& sa, const
 int main() {
     std::string s;
     std::getline(std::cin, s);
-    std::vector<int> sa = sufiksni_niz(s);
-    std::vector<int> lcp = lcp_niz(s, sa);
-    long long odgovor = broj_segmenata(s, sa, lcp);
+    std::vector<int> sa      = sufiksni_niz(s);
+    std::vector<int> lcp     = lcp_niz(s, sa);
+    long long        odgovor = broj_segmenata(s, sa, lcp);
     std::cout << odgovor;
     std::cout << '\n';
 }

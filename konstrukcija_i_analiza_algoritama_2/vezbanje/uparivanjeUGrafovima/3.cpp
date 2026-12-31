@@ -1,9 +1,9 @@
 /* Najveća minimalna težina grane u uparivanju fiksnog (ili maksimalnog) kapaciteta
 
-Ideja zadatka: slično 3. zadatku sa 4. časa - umesto da ograničavaš težinu odozgo (tezina <= prag), 
-sada svaka grana ima nosivost / minimalnu dozvoljenu težinu tezina, a ti želiš da zadržiš 
-maksimalan mogući broj parova K i maksimizuješ „usko grlo“ (najmanju težinu među granama 
-koje ulaze u uparivanje). 
+Ideja zadatka: slično 3. zadatku sa 4. časa - umesto da ograničavaš težinu odozgo (tezina <= prag),
+sada svaka grana ima nosivost / minimalnu dozvoljenu težinu tezina, a ti želiš da zadržiš
+maksimalan mogući broj parova K i maksimizuješ „usko grlo“ (najmanju težinu među granama
+koje ulaze u uparivanje).
 Pored toga, V sada može biti proizvoljan podskup čvorova (ne nužno 0..n1-1). */
 
 #include <iostream>
@@ -12,17 +12,17 @@ Pored toga, V sada može biti proizvoljan podskup čvorova (ne nužno 0..n1-1). 
 #include <algorithm>
 #include <cassert>
 
-using Cvor = int;
-using Graf = std::vector<std::vector<Cvor>>;
+using Cvor       = int;
+using Graf       = std::vector<std::vector<Cvor>>;
 using Uparivanje = std::vector<Cvor>;
 
 struct TezinskaGrana {
-    Cvor u, v;
+    Cvor      u, v;
     long long tezina;
 };
 
 struct RezultatBottleneck {
-    long long najtezeUskoGrlo;
+    long long  najtezeUskoGrlo;
     Uparivanje uparivanje;
 };
 
@@ -41,11 +41,12 @@ void upari(Uparivanje& uparivanje, Cvor u, Cvor v) {
     uparivanje[v] = u;
 }
 
-int odrediSlojeve(std::vector<int>& sloj, const Uparivanje& uparivanje, const Graf& g, const std::vector<Cvor>& V) {
+int odrediSlojeve(std::vector<int>& sloj, const Uparivanje& uparivanje, const Graf& g,
+                  const std::vector<Cvor>& V) {
     sloj = std::vector<int>(g.size(), -1);
     std::queue<Cvor> red;
 
-    for(auto v : V) {
+    for(auto v: V) {
         if(uparivanje[v] == -1) {
             sloj[v] = 0;
             red.push(v);
@@ -56,12 +57,12 @@ int odrediSlojeve(std::vector<int>& sloj, const Uparivanje& uparivanje, const Gr
     while(!red.empty()) {
         Cvor v = red.front();
         red.pop();
-          
+
         if(poslednjiSloj >= 0 && sloj[v] > poslednjiSloj) {
             break;
         }
-          
-        for(auto u : g[v]) {
+
+        for(auto u: g[v]) {
             if(uparivanje[u] == -1 && poslednjiSloj == -1) {
                 poslednjiSloj = sloj[v];
             }
@@ -76,15 +77,16 @@ int odrediSlojeve(std::vector<int>& sloj, const Uparivanje& uparivanje, const Gr
     return poslednjiSloj;
 }
 
-bool odrediAlternirajuciPut(Cvor v, std::vector<int>& sloj, Uparivanje& uparivanje, int poslednjiSloj, const Graf& g) {
+bool odrediAlternirajuciPut(Cvor v, std::vector<int>& sloj, Uparivanje& uparivanje,
+                            int poslednjiSloj, const Graf& g) {
     if(sloj[v] > poslednjiSloj) {
         return false;
     }
 
     int sledeciSloj = sloj[v] + 1;
-    sloj[v] = -1;
+    sloj[v]         = -1;
 
-    for(auto u : g[v]) {
+    for(auto u: g[v]) {
         if(uparivanje[u] == -1) {
             upari(uparivanje, v, u);
             return true;
@@ -103,15 +105,15 @@ bool odrediAlternirajuciPut(Cvor v, std::vector<int>& sloj, Uparivanje& uparivan
 
 Uparivanje optimalnoUparivanje(const Graf& g, const std::vector<Cvor>& V) {
     Uparivanje uparivanje(g.size(), -1);
-    
+
     while(true) {
         std::vector<int> slojevi;
-        int poslednjiSloj = odrediSlojeve(slojevi, uparivanje, g, V);
+        int              poslednjiSloj = odrediSlojeve(slojevi, uparivanje, g, V);
         if(poslednjiSloj == -1) {
             break;
         }
-        
-        for(Cvor v : V) {
+
+        for(Cvor v: V) {
             if(uparivanje[v] == -1) {
                 odrediAlternirajuciPut(v, slojevi, uparivanje, poslednjiSloj, g);
             }
@@ -132,12 +134,13 @@ int brojParova(const Uparivanje& uparivanje) {
 }
 
 // Formira podgraf samo od grana cija je tezina >= minTezina i nalazi uparivanje.
-Uparivanje uparivanjeSaDonjomGranicom(int n, const std::vector<TezinskaGrana>& grane, const std::vector<Cvor>& V, long long minTezina) {
+Uparivanje uparivanjeSaDonjomGranicom(int n, const std::vector<TezinskaGrana>& grane,
+                                      const std::vector<Cvor>& V, long long minTezina) {
     // TODO 1: Napravi praznu listu suseda velicine n.
     Graf g(n);
 
     // TODO 2: Dodaj neusmerene grane samo ako vazi grana.tezina >= minTezina.
-    for(const auto& grana : grane) {
+    for(const auto& grana: grane) {
         if(grana.tezina >= minTezina) {
             g[grana.u].push_back(grana.v);
             g[grana.v].push_back(grana.u);
@@ -148,8 +151,10 @@ Uparivanje uparivanjeSaDonjomGranicom(int n, const std::vector<TezinskaGrana>& g
     return optimalnoUparivanje(g, V);
 }
 
-// Prvo maksimizuje broj parova K (na celom grafu), a zatim maksimizuje minimalnu tezinu grane u uparivanju od K parova.
-RezultatBottleneck maksimalnoUskoGrlo(int n, const std::vector<TezinskaGrana>& grane, const std::vector<Cvor>& V) {
+// Prvo maksimizuje broj parova K (na celom grafu), a zatim maksimizuje minimalnu tezinu grane u
+// uparivanju od K parova.
+RezultatBottleneck maksimalnoUskoGrlo(int n, const std::vector<TezinskaGrana>& grane,
+                                      const std::vector<Cvor>& V) {
     // TODO 1: Ako nema grana, vrati {0, Uparivanje(n, -1)}.
     if(grane.empty()) {
         return {0, Uparivanje(n, -1)};
@@ -157,7 +162,7 @@ RezultatBottleneck maksimalnoUskoGrlo(int n, const std::vector<TezinskaGrana>& g
 
     // TODO 2: Izvuci jedinstvene sortirane tezine grana.
     std::vector<long long> tezine;
-    for(const auto& grana : grane) {
+    for(const auto& grana: grane) {
         tezine.push_back(grana.tezina);
     }
 
@@ -169,9 +174,10 @@ RezultatBottleneck maksimalnoUskoGrlo(int n, const std::vector<TezinskaGrana>& g
 
     // TODO 4: Binarnom pretragom nad indeksima `tezine` nadji najveci indeks `s`
     //         tako da uparivanjeSaDonjomGranicom(n, grane, V, tezine[s]) ima tacno K parova.
-    int l = 0; int d = tezine.size() - 1;
+    int l = 0;
+    int d = tezine.size() - 1;
     while(l < d) {
-        int s = l + (d - l + 1)/2;
+        int s     = l + (d - l + 1) / 2;
         int brPar = brojParova(uparivanjeSaDonjomGranicom(n, grane, V, tezine[s]));
 
         if(brPar == K) {
@@ -189,34 +195,25 @@ int main() {
     // Test 1: nema grana
     {
         std::vector<TezinskaGrana> grane;
-        std::vector<Cvor> V = {0, 1};
-        auto res = maksimalnoUskoGrlo(4, grane, V);
+        std::vector<Cvor>          V   = {0, 1};
+        auto                       res = maksimalnoUskoGrlo(4, grane, V);
         assert(res.najtezeUskoGrlo == 0);
         assert(brojParova(res.uparivanje) == 0);
     }
 
     // Test 2: usko grlo 8 uz zadrzanih K = 2 para
     {
-        std::vector<TezinskaGrana> grane = {
-            {0, 2, 10},
-            {0, 3, 3},
-            {1, 3, 8}
-        };
-        std::vector<Cvor> V = {0, 1};
-        auto res = maksimalnoUskoGrlo(4, grane, V);
+        std::vector<TezinskaGrana> grane = {{0, 2, 10}, {0, 3, 3}, {1, 3, 8}};
+        std::vector<Cvor>          V     = {0, 1};
+        auto                       res   = maksimalnoUskoGrlo(4, grane, V);
         assert(brojParova(res.uparivanje) == 2);
         assert(res.najtezeUskoGrlo == 8);
     }
 
     // Test 3: proizvoljan podskup V i prag sa donjom granicom
     {
-        std::vector<TezinskaGrana> grane = {
-            {1, 0, 5},
-            {1, 2, 2},
-            {3, 2, 9},
-            {3, 4, 7}
-        };
-        std::vector<Cvor> V = {1, 3};
+        std::vector<TezinskaGrana> grane = {{1, 0, 5}, {1, 2, 2}, {3, 2, 9}, {3, 4, 7}};
+        std::vector<Cvor>          V     = {1, 3};
 
         auto up7 = uparivanjeSaDonjomGranicom(5, grane, V, 7);
         assert(brojParova(up7) == 1);
@@ -228,12 +225,9 @@ int main() {
 
     // Test 4: jednake tezine grana
     {
-        std::vector<TezinskaGrana> grane = {
-            {0, 2, 42},
-            {1, 3, 42}
-        };
-        std::vector<Cvor> V = {0, 1};
-        auto res = maksimalnoUskoGrlo(4, grane, V);
+        std::vector<TezinskaGrana> grane = {{0, 2, 42}, {1, 3, 42}};
+        std::vector<Cvor>          V     = {0, 1};
+        auto                       res   = maksimalnoUskoGrlo(4, grane, V);
         assert(brojParova(res.uparivanje) == 2);
         assert(res.najtezeUskoGrlo == 42);
     }

@@ -6,40 +6,40 @@
 #include <algorithm>
 
 struct Cvor {
-    int kljuc;
+    int   kljuc;
     Cvor* levo;
-    Cvor* desno;        
-    int visina;
-    int faktorRavnoteze;
-    bool oznaka = false;
+    Cvor* desno;
+    int   visina;
+    int   faktorRavnoteze;
+    bool  oznaka = false;
 
-    int D = 1; // Broj cvorova u podstablu, ukljucujuci ovaj cvor
+    int  D = 1;       // Broj cvorova u podstablu, ukljucujuci ovaj cvor
     void azurirajD(); // Student dopunjava ovu funkciju
 
     void azurirajVrednosti() {
-        int visinaLevo = levo != nullptr ? levo->visina : -1;
+        int visinaLevo  = levo != nullptr ? levo->visina : -1;
         int visinaDesno = desno != nullptr ? desno->visina : -1;
-        visina = 1 + std::max(visinaLevo, visinaDesno);
+        visina          = 1 + std::max(visinaLevo, visinaDesno);
         faktorRavnoteze = visinaLevo - visinaDesno;
         azurirajD(); // Posle promene veza, zajedno sa visinom i faktorom
     }
 };
 
 inline Cvor* rotacijaLL(Cvor* A) {
-    Cvor* B = A->levo;
-    A->levo = B->desno;
+    Cvor* B  = A->levo;
+    A->levo  = B->desno;
     B->desno = A;
-    A->azurirajVrednosti();  
+    A->azurirajVrednosti();
     B->azurirajVrednosti();
     return B;
 }
 
 inline Cvor* rotacijaLR(Cvor* A) {
-    Cvor* B = A->levo;
-    Cvor* D = B->desno;
+    Cvor* B  = A->levo;
+    Cvor* D  = B->desno;
     B->desno = D->levo;
-    A->levo = D->desno;
-    D->levo = B;
+    A->levo  = D->desno;
+    D->levo  = B;
     D->desno = A;
     A->azurirajVrednosti();
     B->azurirajVrednosti();
@@ -48,12 +48,12 @@ inline Cvor* rotacijaLR(Cvor* A) {
 }
 
 inline Cvor* rotacijaRL(Cvor* A) {
-    Cvor* B = A->desno;
-    Cvor* D = B->levo;
-    B->levo = D->desno;
+    Cvor* B  = A->desno;
+    Cvor* D  = B->levo;
+    B->levo  = D->desno;
     A->desno = D->levo;
     D->desno = B;
-    D->levo = A;
+    D->levo  = A;
     A->azurirajVrednosti();
     B->azurirajVrednosti();
     D->azurirajVrednosti();
@@ -61,9 +61,9 @@ inline Cvor* rotacijaRL(Cvor* A) {
 }
 
 inline Cvor* rotacijaRR(Cvor* A) {
-    Cvor* B = A->desno;
+    Cvor* B  = A->desno;
     A->desno = B->levo;
-    B->levo = A;
+    B->levo  = A;
     A->azurirajVrednosti();
     B->azurirajVrednosti();
     return B;
@@ -73,9 +73,9 @@ inline Cvor* balansiraj(Cvor* koren) {
     if(koren == nullptr) {
         return nullptr;
     }
-    
+
     koren->azurirajVrednosti();
-    
+
     if(koren->faktorRavnoteze == 2 && koren->levo->faktorRavnoteze >= 0) {
         return rotacijaLL(koren);
     }
@@ -87,11 +87,11 @@ inline Cvor* balansiraj(Cvor* koren) {
     if(koren->faktorRavnoteze == -2 && koren->desno->faktorRavnoteze > 0) {
         return rotacijaRL(koren);
     }
-    
+
     if(koren->faktorRavnoteze == -2 && koren->desno->faktorRavnoteze <= 0) {
         return rotacijaRR(koren);
     }
-    
+
     return koren;
 }
 
@@ -113,8 +113,8 @@ inline bool pronadji(Cvor* koren, int x) {
 
 inline Cvor* umetni(Cvor* koren, int x) {
     if(koren == nullptr) {
-        return new Cvor{.kljuc = x, .levo = nullptr, .desno = nullptr,
-                        .visina = 0, .faktorRavnoteze = 0};
+        return new Cvor{
+            .kljuc = x, .levo = nullptr, .desno = nullptr, .visina = 0, .faktorRavnoteze = 0};
     }
 
     if(x < koren->kljuc) {
@@ -162,9 +162,9 @@ inline Cvor* brisi(Cvor* koren, int x) {
     }
 
     Cvor* sledeci = najmanji(koren->desno);
-    koren->kljuc = sledeci->kljuc;
-    koren->desno = brisi(koren->desno, sledeci->kljuc);
-    
+    koren->kljuc  = sledeci->kljuc;
+    koren->desno  = brisi(koren->desno, sledeci->kljuc);
+
     return balansiraj(koren);
 }
 
@@ -174,7 +174,7 @@ inline void ispis(Cvor* koren, int dubina) {
     }
 
     ispis(koren->desno, dubina + 1);
-    std::cout << std::string(4*dubina, ' ');
+    std::cout << std::string(4 * dubina, ' ');
     std::cout << koren->kljuc << '\n';
     ispis(koren->levo, dubina + 1);
 }
@@ -203,14 +203,14 @@ void Cvor::azurirajD() {
 int rangKljuca(Cvor* koren, int x) {
     // [C] Pronadji x i vrati njegov rang u CELOM stablu.
     // Ako x ne postoji, vrati 0. Prati samo jedan put od korena.
-    
+
     if(koren == nullptr) {
         return 0;
     }
 
     // Rang korena: 1 + D(koren->levo).
     Cvor* w = koren;
-    int r = 1 + brojCvorova(w->levo);
+    int   r = 1 + brojCvorova(w->levo);
 
     while(w != nullptr) {
         if(x == w->kljuc) {
@@ -251,7 +251,7 @@ Cvor* poRangu(Cvor* koren, int rang) {
     }
 
     Cvor* w = koren;
-    int r = brojCvorova(w->levo) + 1;
+    int   r = brojCvorova(w->levo) + 1;
 
     while(w != nullptr) {
         if(r == rang) {

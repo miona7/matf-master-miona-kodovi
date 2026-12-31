@@ -12,7 +12,7 @@ using Uparivanje = std::vector<Cvor>;
 // Uparuje cvorove u i v u uparivanju, rasparuje prethodne parove
 void upari(Uparivanje& uparivanje, Cvor u, Cvor v) {
     Cvor uPar = uparivanje[u], vPar = uparivanje[v];
-    
+
     // Rasparujemo uPar od u i vPar od v (ako postoje)
     if(uPar != -1) {
         uparivanje[uPar] = -1;
@@ -21,7 +21,7 @@ void upari(Uparivanje& uparivanje, Cvor u, Cvor v) {
     if(vPar != -1) {
         uparivanje[vPar] = -1;
     }
-    
+
     // Uparujemo u sa v
     uparivanje[u] = v;
     uparivanje[v] = u;
@@ -32,7 +32,8 @@ void upari(Uparivanje& uparivanje, Cvor u, Cvor v) {
 // neupareni cvorovi na pocetku i na kraju alternirajuceg puta
 // Vraca da li je pronadjen alternirajuci put pocevsi od cvora u
 // Ova informacija nam je neophodna prilikom pretrage
-bool odrediAlternirajuciPut(Cvor u, std::vector<bool>& posecen, Uparivanje& uparivanje, const Graf& graf) {
+bool odrediAlternirajuciPut(Cvor u, std::vector<bool>& posecen, Uparivanje& uparivanje,
+                            const Graf& graf) {
     // TODO 1: Ako je u vec posecen u ovoj pretrazi, ovaj pokusaj nije uspeo.
     if(posecen[u]) {
         return false;
@@ -70,7 +71,7 @@ bool odrediAlternirajuciPut(Cvor u, std::vector<bool>& posecen, Uparivanje& upar
 Uparivanje optimalnoUparivanje(const Graf& graf) {
     // TODO 1: Napravi uparivanje u kome su svi cvorovi u pocetku neupareni.
     Uparivanje uparivanje(graf.size(), -1);
-    
+
     // TODO 2: Obidji cvorove grafa. Pretragu pokreci samo iz trenutno
     // neuparenog cvora; vec upareni cvor ne treba novi par.
     for(Cvor v = 0; v < graf.size(); v++) {
@@ -84,7 +85,7 @@ Uparivanje optimalnoUparivanje(const Graf& graf) {
             odrediAlternirajuciPut(v, posecen, uparivanje, graf);
         }
     }
-    
+
     // TODO 5: Posle svih pokusaja vrati dobijeno uparivanje.
     return uparivanje;
 
@@ -96,7 +97,7 @@ int main() {
     int n1, n2, m;
     std::cin >> n1 >> n2 >> m;
     Graf g(n1 + n2);
-    
+
     while(m--) {
         int a, b;
         std::cin >> a >> b;
@@ -104,16 +105,16 @@ int main() {
         g[b].push_back(a);
     }
 
-    auto u = optimalnoUparivanje(g);
+    auto                               u = optimalnoUparivanje(g);
     std::vector<std::pair<Cvor, Cvor>> izlaz;
     for(int i = 0; i < u.size(); i++) {
         if(u[i] != -1 && u[i] > i) {
             izlaz.push_back({i, u[i]});
         }
     }
-    
+
     std::cout << izlaz.size() << std::endl;
-    for(auto p : izlaz) {
+    for(auto p: izlaz) {
         std::cout << p.first << " " << p.second << std::endl;
     }
     return 0;

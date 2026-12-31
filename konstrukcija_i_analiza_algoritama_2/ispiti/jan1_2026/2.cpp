@@ -6,7 +6,7 @@
 using namespace std;
 
 int rand2() {
-    //DOPUNA 2 poena  // 0 ili 1, fer
+    // DOPUNA 2 poena  // 0 ili 1, fer
 }
 
 /*
@@ -16,7 +16,7 @@ int rand2() {
 */
 
 int rand5() {
-    //DOPUNA 4 poena
+    // DOPUNA 4 poena
 }
 
 /*
@@ -27,7 +27,7 @@ int rand5() {
 */
 
 int randM(int M) {
-   // DOPUNA 4 poena
+    // DOPUNA 4 poena
 }
 
 int main() {
@@ -35,7 +35,7 @@ int main() {
 
     std::cout << "rand5(): ";
     std::vector<int> c(5);
-    
+
     for(int i = 0; i < 10000; i++) {
         c[rand5()]++;
     }
@@ -53,10 +53,10 @@ int main() {
     for(int i = 0; i < 10000; i++) {
         d[randM(x)]++;
     }
-    
-    for(int i = 0; i < x; i++) { 
+
+    for(int i = 0; i < x; i++) {
         std::cout << d[i] << " ";
     }
-    
+
     std::cout << "\n";
 }
