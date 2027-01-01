@@ -42,6 +42,7 @@ struct Node {
     Naivno kompresovano sufiksno stablo.
     Konstrukcija je O(n^2).
 */
+
 struct SuffixTree {
 
     std::string       s;            // originalna niska + '$'
@@ -60,6 +61,7 @@ struct SuffixTree {
               s[2..]
               ...
     */
+
     SuffixTree(std::string str) : s(std::move(str)) {
 
         if(s.find('$') == std::string::npos) {
@@ -177,12 +179,27 @@ struct SuffixTree {
 
         depth = ukupna dužina putanje od korena do tog čvora
     */
+
     void longest_repeat_dfs(int v, int depth, int& best_len, int& best_node) const {
 
         // DOPUNA
         //  unutrašnji čvor (nije root i nije list)
-
         // rekurzivno idemo kroz decu
+
+        if(v != 0 && !nodes[v].next.empty()) {
+            if(depth > best_len) {
+                best_len  = depth;
+                best_node = v;
+            }
+        }
+
+        for(auto it = nodes[v].next.begin(); it != nodes[v].next.end(); it++) {
+            Edge e = it->second;
+
+            int egde_len  = e.r - e.l;
+            int child_len = depth + egde_len;
+            longest_repeat_dfs(e.to, child_len, best_len, best_node);
+        }
     }
 
     /*

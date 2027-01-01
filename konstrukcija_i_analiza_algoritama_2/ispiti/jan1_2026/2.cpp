@@ -7,6 +7,7 @@ using namespace std;
 
 int rand2() {
     // DOPUNA 2 poena  // 0 ili 1, fer
+    return std::rand() % 2;
 }
 
 /*
@@ -17,6 +18,19 @@ int rand2() {
 
 int rand5() {
     // DOPUNA 4 poena
+
+    while(true) {
+
+        int x = rand2();
+        int y = rand2();
+        int z = rand2();
+
+        int rez = 4 * x + 2 * y + z;
+
+        if(rez < 5) {
+            return rez;
+        }
+    }
 }
 
 /*
@@ -28,6 +42,27 @@ int rand5() {
 
 int randM(int M) {
     // DOPUNA 4 poena
+    if(M <= 0) {
+        return -1;
+    }
+
+    int k     = 0;
+    int power = 1;
+    while(power < M) {
+        power *= 2;
+        k++;
+    }
+
+    while(true) {
+        int x = 0;
+        for(int i = 0; i < k; i++) {
+            x = x * 2 + rand2();
+        }
+
+        if(x < M) {
+            return x;
+        }
+    }
 }
 
 int main() {
