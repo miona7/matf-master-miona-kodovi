@@ -70,16 +70,24 @@ int reverseList(std::vector<Node>& a, int head, int p) {
 
     // VAS KOD:
     // Stari pocetak postaje kraj obrnute liste.
+    a[head].reversedNext = -1;
 
     // FAZA 1: citamo stare veze i formiramo pomocne obrnute veze.
     parallelFor(n, p, [&](int i) {
         // [B] VAS KOD: obrnuta veza i novi pocetak liste.
+        int j = a[i].next; // sledeci
+        if(j != -1) {
+            a[j].reversedNext = i;
+        } else {
+            newHead = i;
+        }
     });
 
     // Sve niti prve faze zavrsile su rad.
     // FAZA 2: sada mozemo da zamenimo stare veze obrnutim.
     parallelFor(n, p, [&](int i) {
         // [C] VAS KOD: primeniti pomocnu vezu.
+        a[i].next = a[i].reversedNext;
     });
 
     return newHead;
